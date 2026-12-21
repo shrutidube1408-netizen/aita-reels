@@ -164,9 +164,12 @@ def _gemini_models(key: str) -> list[str]:
         return (("pro" not in n), ("flash" in n and "lite" not in n), ("preview" not in n and "exp" not in n), ver[0])
 
     auto = sorted((n for n in names if n.startswith("gemini") and not skip.search(n)), key=rank, reverse=True)
-    fallback = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]
+    # Best model first, then a fast "lite" model early, since the big ones are often
+    # overloaded or slow on the free tier.
+    order = preferred + auto[:1] + ["gemini-flash-lite-latest"] + auto[1:3] + [
+        "gemini-flash-latest", "gemini-2.5-flash-lite"]
     seen, out = set(), []
-    for n in preferred + auto[:4] + fallback:
+    for n in order:
         if n not in seen:
             seen.add(n)
             out.append(n)
@@ -200,7 +203,7 @@ def _write_with_gemini(candidates: list[Story], target=Reel, extra: str = ""):
                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                     json={"model": model, "messages": msgs, "response_format": {"type": "json_object"},
                           "reasoning_effort": "low"},
-                    timeout=300,
+                    timeout=150,
                 )
             except requests.RequestException as e:
                 last_error = f"{model}: {type(e).__name__} after {time.time() - t0:.0f}s"
