@@ -3,17 +3,20 @@ name: Daily AITA reels
 on:
   schedule:
     # Three reels a day, posted to Instagram by a Claude scheduled task (Windsor.ai) at
-    # 12:48 PM, 5:48 PM and 8:48 PM New York. These runs make the videos ~1.5 h earlier.
-    # GitHub cron is UTC: 15:40 UTC = 10:40 AM New York (EST), 20:40 UTC = 3:40 PM.
-    - cron: "40 15 * * *"   # s1: one standalone story for the lunchtime post
-    - cron: "40 20 * * *"   # s2: a two-part story, Part 1 (5:48 PM) and Part 2 (8:48 PM)
+    # 12:48 PM, 5:48 PM and 8:48 PM New York. GitHub sometimes starts scheduled jobs hours
+    # late, so ALL of the day's reels (s1 + the s2/s3 two-part story) are made right after
+    # midnight New York time, with two backup runs that do nothing if the day is done.
+    # Cron is UTC: 05:17 UTC = 12:17 AM New York (EST); backups 4 h and 8 h later.
+    - cron: "17 5 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
     inputs:
       slot:
-        description: "s1 = standalone reel, s2 = two-part series (Part 1 + Part 2)"
-        default: s1
+        description: "all = the whole day, s1 = standalone reel, s2 = two-part series (Part 1 + Part 2)"
+        default: all
         type: choice
-        options: [s1, s2]
+        options: [all, s1, s2]
       mode:
         description: "full = render and publish, render = make the video only"
         default: render
@@ -30,7 +33,7 @@ permissions:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}        # free script writer
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # optional paid alternative
@@ -69,8 +72,7 @@ jobs:
             SLOT="${{ inputs.slot }}"
             if [ "${{ inputs.mode }}" = "full" ]; then python run.py --slot "$SLOT" --now; else python run.py --slot "$SLOT" --no-post; fi
           else
-            if [ "${{ github.event.schedule }}" = "40 20 * * *" ]; then SLOT=s2; else SLOT=s1; fi
-            python run.py --slot "$SLOT"
+            python run.py --slot all
           fi
       - name: Save the video
         if: always()
