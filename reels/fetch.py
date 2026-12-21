@@ -161,13 +161,43 @@ def _pullpush() -> list[Story]:
         timeout=60,
     )
     r.raise_for_status()
-    return _from_reddit_children(r.json().get("data", []))
+    data = r.json().get("data", [])
+    print(f"[fetch] pullpush returned {len(data)} posts")
+    return _from_reddit_children(data)
+
+
+def _reddit_rss() -> list[Story]:
+    """Reddit's RSS feed of the week's top posts; sometimes allowed when JSON is blocked."""
+    import html
+    import xml.etree.ElementTree as ET
+
+    s = _session()
+    out = []
+    for host in ("https://old.reddit.com", "https://www.reddit.com"):
+        try:
+            r = s.get(f"{host}/r/{config.SUBREDDIT}/top/.rss", params={"t": "week", "limit": 100}, timeout=30)
+            r.raise_for_status()
+        except Exception as e:
+            print(f"[fetch] rss {host}: {e}")
+            continue
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        for e in ET.fromstring(r.content).findall("a:entry", ns):
+            pid = (e.findtext("a:id", "", ns) or "").removeprefix("t3_")
+            body = re.sub(r"<[^>]+>", " ", html.unescape(e.findtext("a:content", "", ns) or ""))
+            body = re.sub(r"\s*submitted by .*$", "", re.sub(r"\s+", " ", body)).strip()
+            # RSS has no vote counts; rank by position in the top list instead.
+            out.append(Story(pid, e.findtext("a:title", "", ns), body, 1000 - len(out), 0, "",
+                             f"https://www.reddit.com/r/{config.SUBREDDIT}/comments/{pid}/"))
+        if out:
+            break
+    print(f"[fetch] rss returned {len(out)} posts")
+    return out
 
 
 def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
     stories: list[Story] = []
     errors = []
-    for source in (_reddit_oauth, _reddit_public, _arctic_shift, _pullpush):
+    for source in (_reddit_oauth, _reddit_public, _arctic_shift, _pullpush, _reddit_rss):
         try:
             stories = source()
         except Exception as e:  # try the next source
