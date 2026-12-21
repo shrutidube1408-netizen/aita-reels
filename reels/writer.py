@@ -56,8 +56,8 @@ stories from r/AmItheAsshole as fast, punchy, under-30-second vertical reels.
 Rules:
 - Pick the ONE candidate with the strongest ROMANTIC relationship conflict: the poster
   vs their boyfriend, girlfriend, partner, spouse, fiance(e), date or ex (a partner's
-  family can be involved, but the partner must be central). Avoid stories that are only
-  about parents, kids, friends or coworkers unless no romantic one exists. Prefer a
+  family can be involved). Juicy family drama (in-laws, parents, siblings, weddings) is
+  the next best choice. Avoid work and friend stories unless nothing else fits. Prefer a
   clear "who's wrong?" question, and a twist or a
   line people will argue about in the comments. Skip stories about minors' sexuality,
   abuse, self-harm, or anything graphic.

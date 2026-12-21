@@ -10,16 +10,18 @@ from . import config
 
 
 # ------------------------------------------------------------------ Instagram
-def instagram(video_path: str, caption: str) -> str:
+def instagram(video_path: str, caption: str, cover_ms: int = 900) -> str:
     """Instagram Graph API, resumable upload (no public video URL needed)."""
-    if not (config.IG_USER_ID and config.IG_ACCESS_TOKEN):
-        raise RuntimeError("IG_USER_ID / IG_ACCESS_TOKEN not set")
+    if not config.IG_ACCESS_TOKEN:
+        raise RuntimeError("IG_ACCESS_TOKEN not set")
     base = f"https://graph.facebook.com/{config.GRAPH_VERSION}"
     auth = {"Authorization": f"OAuth {config.IG_ACCESS_TOKEN}"}
+    ig_user = config.IG_USER_ID or _find_ig_user(base, auth)
 
-    r = requests.post(f"{base}/{config.IG_USER_ID}/media", headers=auth, data={
+    r = requests.post(f"{base}/{ig_user}/media", headers=auth, data={
         "media_type": "REELS", "upload_type": "resumable",
         "caption": caption, "share_to_feed": "true",
+        "thumb_offset": str(cover_ms),  # cover = the hook frame
     }, timeout=60)
     r.raise_for_status()
     container = r.json()["id"]
@@ -43,12 +45,25 @@ def instagram(video_path: str, caption: str) -> str:
     else:
         raise RuntimeError("Instagram processing timed out")
 
-    pub = requests.post(f"{base}/{config.IG_USER_ID}/media_publish", headers=auth,
+    pub = requests.post(f"{base}/{ig_user}/media_publish", headers=auth,
                         data={"creation_id": container}, timeout=60)
     pub.raise_for_status()
     media_id = pub.json()["id"]
     print(f"[instagram] published media {media_id}")
     return media_id
+
+
+def _find_ig_user(base: str, auth: dict) -> str:
+    """Look up the Instagram account linked to the token's Facebook Page."""
+    r = requests.get(f"{base}/me/accounts", headers=auth,
+                     params={"fields": "name,instagram_business_account{id,username}"}, timeout=60)
+    r.raise_for_status()
+    for page in r.json().get("data", []):
+        ig = page.get("instagram_business_account")
+        if ig:
+            print(f"[instagram] posting as @{ig.get('username')} (page {page.get('name')})")
+            return ig["id"]
+    raise RuntimeError("No Instagram professional account is linked to a Page this token can see")
 
 
 # ------------------------------------------------------------------ YouTube
