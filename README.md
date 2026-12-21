@@ -10,8 +10,12 @@ Every day this repo, on GitHub Actions (free):
 4. Draws a flat illustrated reel: two characters whose faces and poses change each beat,
    speech bubbles, a prop, big punch-in captions, word-by-word subtitles, a progress bar
    and a "NTA or YTA?" end card. 1080x1920, 30 fps, under 30 s.
-5. Waits until the post time and publishes to Instagram Reels and YouTube Shorts.
-6. Logs what it posted in `state/posted.json` so no story repeats.
+5. Attaches the video and post text to a public GitHub release (`reel-YYYY-MM-DD`).
+   A Claude scheduled task posts it to Instagram @wasitme.stories through the Windsor.ai
+   connector at 5:48 PM New York. If `IG_ACCESS_TOKEN` is set, the job posts to Instagram
+   directly instead.
+6. Waits until the post time and uploads to YouTube Shorts (if the YouTube secrets are set).
+7. Logs what it posted in `state/posted.json` so no story repeats.
 
 ## Post time
 

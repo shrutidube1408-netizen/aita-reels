@@ -2,9 +2,10 @@ name: Daily AITA reel
 
 on:
   schedule:
-    # Starts ~1.5 h before the post time so the video is ready; run.py then waits
-    # until POST_HOUR in POST_TIMEZONE. 21:30 UTC fits 6 PM New York (EST and EDT).
-    - cron: "30 21 * * *"
+    # Starts ~2.5 h before the post time so the video is ready early; run.py then waits
+    # until POST_HOUR in POST_TIMEZONE for YouTube. The Instagram post is made by a
+    # Claude scheduled task (Windsor.ai) at 5:48 PM New York from the public release.
+    - cron: "30 20 * * *"
   workflow_dispatch:
     inputs:
       mode:
