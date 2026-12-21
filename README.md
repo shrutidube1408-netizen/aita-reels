@@ -28,7 +28,8 @@ Add these in **Settings > Secrets and variables > Actions > Secrets**:
 
 | Secret | Where it comes from |
 |---|---|
-| `ANTHROPIC_API_KEY` | Optional. Without it the script is written for free by GitHub Models (GPT-4.1) using the workflow's own token. With it, Claude writes it (a few cents a day). |
+| `GEMINI_API_KEY` | Free. aistudio.google.com > Get API key (no card). Gemini's free tier writes the script. |
+| `ANTHROPIC_API_KEY` | Optional, paid (a few cents a day). If set, Claude writes the script instead of Gemini. |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | See Instagram below |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | See YouTube below |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Optional. Reddit now approves API apps one by one; without them the job uses Reddit's public listing, then the Arctic Shift archive. |

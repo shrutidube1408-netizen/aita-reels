@@ -81,48 +81,80 @@ def _listing(candidates: list[Story], body_chars: int) -> str:
 def write_reel(candidates: list[Story]) -> tuple[Reel, Story]:
     if config.env("ANTHROPIC_API_KEY"):
         reel = _write_with_claude(candidates)
+    elif config.env("GEMINI_API_KEY"):
+        reel = _write_with_gemini(candidates)
     else:
-        reel = _write_with_github_models(candidates)
+        raise RuntimeError("Add a GEMINI_API_KEY (free) or ANTHROPIC_API_KEY secret")
     by_id = {s.id: s for s in candidates}
     return reel, by_id.get(reel.chosen_id) or candidates[0]
 
 
-def _write_with_github_models(candidates: list[Story]) -> Reel:
-    """Free option: GitHub Models, using the workflow's own GITHUB_TOKEN (no key, no billing).
+GEMINI = "https://generativelanguage.googleapis.com/v1beta"
 
-    The free tier caps each request at roughly 8k tokens in, so only the top few
-    candidates go in, trimmed."""
+
+def _gemini_models(key: str) -> list[str]:
+    """Free-tier text models, best first. Google renames models often, so ask the API."""
+    import re
+
+    import requests
+
+    preferred = [m for m in config.env("GEMINI_MODEL").split(",") if m]
+    try:
+        r = requests.get(f"{GEMINI}/models", params={"key": key, "pageSize": 200}, timeout=30)
+        r.raise_for_status()
+        names = [m["name"].split("/", 1)[1] for m in r.json().get("models", [])
+                 if "generateContent" in m.get("supportedGenerationMethods", [])]
+    except Exception as e:
+        print("[writer] could not list Gemini models:", e)
+        names = []
+    skip = re.compile(r"tts|image|audio|live|embed|vision|thinking-exp|learnlm|robotics|computer|native")
+
+    def rank(n: str):
+        ver = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)", n)[:1]] or [0.0]
+        return (("pro" not in n), ("flash" in n and "lite" not in n), ("preview" not in n and "exp" not in n), ver[0])
+
+    auto = sorted((n for n in names if n.startswith("gemini") and not skip.search(n)), key=rank, reverse=True)
+    fallback = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]
+    seen, out = set(), []
+    for n in preferred + auto[:4] + fallback:
+        if n not in seen:
+            seen.add(n)
+            out.append(n)
+    return out
+
+
+def _write_with_gemini(candidates: list[Story]) -> Reel:
+    """Free option: Google's Gemini API free tier (key from aistudio.google.com, no card)."""
     import json
 
     import requests
 
-    token = config.env("GITHUB_TOKEN")
-    if not token:
-        raise RuntimeError("Set ANTHROPIC_API_KEY, or run in GitHub Actions with `models: read`")
+    key = config.env("GEMINI_API_KEY")
     schema = json.dumps(Reel.model_json_schema())
     messages = [
         {"role": "system", "content": SYSTEM + "\n\nReply with ONLY a JSON object matching this JSON schema:\n" + schema},
         {"role": "user", "content": "Here are today's candidate posts. Pick one and write the reel.\n\n"
-                                    + _listing(candidates[:5], 2000)},
+                                    + _listing(candidates[:8], 4000)},
     ]
     last_error = ""
-    for model in (config.env("GITHUB_MODEL", "openai/gpt-4.1"), "openai/gpt-4o", "openai/gpt-4.1-mini"):
+    for model in _gemini_models(key):
+        msgs = list(messages)
         for _ in range(2):
             r = requests.post(
-                "https://models.github.ai/inference/chat/completions",
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                json={"model": model, "messages": messages, "response_format": {"type": "json_object"},
-                      "max_tokens": 3000},
-                timeout=120,
+                f"{GEMINI}/openai/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": msgs, "response_format": {"type": "json_object"}},
+                timeout=180,
             )
             try:
                 if r.status_code >= 400:
                     raise ValueError("bad status")
                 text = r.json()["choices"][0]["message"]["content"]
             except Exception:
-                last_error = f"{model}: HTTP {r.status_code} {r.headers.get('content-type')} {r.text[:300]!r}"
+                last_error = f"{model}: HTTP {r.status_code} {r.text[:300]!r}"
                 print("[writer]", last_error)
                 break  # try the next model
+            text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
             try:
                 reel = Reel.model_validate_json(text)
                 print(f"[writer] script written by {model}")
@@ -130,11 +162,11 @@ def _write_with_github_models(candidates: list[Story]) -> Reel:
             except Exception as e:  # ask once more, showing the validation error
                 last_error = f"{model}: invalid JSON: {e}"
                 print("[writer]", last_error[:300])
-                messages = messages[:2] + [
+                msgs = messages + [
                     {"role": "assistant", "content": text},
                     {"role": "user", "content": f"That JSON did not match the schema: {e}. Reply with corrected JSON only."},
                 ]
-    raise RuntimeError("GitHub Models could not write a script: " + last_error)
+    raise RuntimeError("Gemini could not write a script: " + last_error)
 
 
 def _write_with_claude(candidates: list[Story]) -> Reel:
