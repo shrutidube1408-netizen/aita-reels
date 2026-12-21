@@ -3,7 +3,7 @@ name: Daily AITA reels
 on:
   schedule:
     # Three reels a day, posted to Instagram by a Claude scheduled task (Windsor.ai) at
-    # 12:18 PM, 5:48 PM and 8:48 PM New York. These runs make the videos ~1.5 h earlier.
+    # 12:48 PM, 5:48 PM and 8:48 PM New York. These runs make the videos ~1.5 h earlier.
     # GitHub cron is UTC: 15:40 UTC = 10:40 AM New York (EST), 20:40 UTC = 3:40 PM.
     - cron: "40 15 * * *"   # s1: one standalone story for the lunchtime post
     - cron: "40 20 * * *"   # s2: a two-part story, Part 1 (5:48 PM) and Part 2 (8:48 PM)
