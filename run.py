@@ -82,15 +82,26 @@ def main() -> int:
     ap.add_argument("--no-post", action="store_true", help="render only")
     ap.add_argument("--script", help="render a saved script JSON instead of fetching a story")
     ap.add_argument("--only", choices=["instagram", "youtube"], help="publish to one platform")
-    ap.add_argument("--slot", default="s1",
-                    help="s1 = one standalone reel; s2 = a two-part series (published as s2 and s3)")
+    ap.add_argument("--slot", default="all", choices=["all", "s1", "s2"],
+                    help="s1 = one standalone reel; s2 = a two-part series (published as s2 and s3); "
+                         "all = both, the default for the early-morning scheduled run")
     args = ap.parse_args()
-    series = args.slot == "s2"
-
     state = load_state()
+    codes = []
+    for slot in (["s1", "s2"] if args.slot == "all" else [args.slot]):
+        try:
+            codes.append(make_slot(slot, args, state))
+        except Exception as e:  # keep going so one failure doesn't cost the other slot
+            print(f"[error] slot {slot}: {e}", file=sys.stderr)
+            codes.append(1)
+    return max(codes)
+
+
+def make_slot(slot_name: str, args, state: list[dict]) -> int:
+    series = slot_name == "s2"
     today = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date().isoformat()
-    if not args.no_post and any(e.get("date") == today and e.get("slot") == args.slot for e in state):
-        print(f"[run] slot {args.slot} already done today")
+    if not args.no_post and any(e.get("date") == today and e.get("slot") == slot_name for e in state):
+        print(f"[run] slot {slot_name} already done today")
         return 0
 
     config.OUT_DIR.mkdir(exist_ok=True)
@@ -123,9 +134,7 @@ def main() -> int:
     if series:
         parts = [("s2", written.part1), ("s3", written.part2)]
     else:
-        parts = [(args.slot, written)]
-    if not series and args.slot == "s2" and not args.script:
-        parts = [("s2", written)]
+        parts = [(slot_name, written)]
 
     videos = []
     for slot, reel in parts:
