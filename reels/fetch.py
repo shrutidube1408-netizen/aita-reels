@@ -22,6 +22,8 @@ RELATIONSHIP_WORDS = re.compile(
     r"in-laws?|mother-in-law|situationship|cheat(ed|ing)?|divorce)\b",
     re.I,
 )
+ROMANTIC_TITLE = re.compile(
+    r"\b(boyfriend|girlfriend|bf|gf|husband|wife|partner|fianc[eé]e?|ex|date|dating|wedding)\b", re.I)
 SKIP_FLAIRS = {"META", "Open Forum", "UPDATE", "TL;DR"}
 
 
@@ -36,9 +38,10 @@ class Story:
     url: str
 
     def relationship_score(self) -> int:
-        return len(RELATIONSHIP_WORDS.findall(self.title)) * 3 + min(
+        score = len(RELATIONSHIP_WORDS.findall(self.title)) * 3 + min(
             len(RELATIONSHIP_WORDS.findall(self.body)), 10
         )
+        return score + 6 * len(ROMANTIC_TITLE.findall(self.title))
 
 
 def _session() -> requests.Session:
