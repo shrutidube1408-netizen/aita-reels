@@ -1,0 +1,158 @@
+"""Find fresh, popular relationship stories on r/AmItheAsshole.
+
+Sources are tried in order until one returns posts:
+  1. Reddit OAuth API (only if REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET are set; Reddit
+     now approves new API apps case by case)
+  2. Reddit's public JSON listing (often blocked from cloud IPs, but free)
+  3. Arctic Shift, a public Reddit archive API (no key needed)
+"""
+from __future__ import annotations
+
+import re
+import time
+from dataclasses import dataclass
+
+import requests
+
+from . import config
+
+RELATIONSHIP_WORDS = re.compile(
+    r"\b(boyfriend|girlfriend|bf|gf|husband|wife|partner|fianc[eé]e?|spouse|ex|"
+    r"dating|date|wedding|marriage|married|engaged|proposal|propose[d]?|anniversary|"
+    r"in-laws?|mother-in-law|situationship|cheat(ed|ing)?|divorce)\b",
+    re.I,
+)
+SKIP_FLAIRS = {"META", "Open Forum", "UPDATE", "TL;DR"}
+
+
+@dataclass
+class Story:
+    id: str
+    title: str
+    body: str
+    score: int
+    comments: int
+    flair: str
+    url: str
+
+    def relationship_score(self) -> int:
+        return len(RELATIONSHIP_WORDS.findall(self.title)) * 3 + min(
+            len(RELATIONSHIP_WORDS.findall(self.body)), 10
+        )
+
+
+def _session() -> requests.Session:
+    s = requests.Session()
+    s.headers["User-Agent"] = config.REDDIT_USER_AGENT
+    return s
+
+
+def _from_reddit_children(children: list[dict]) -> list[Story]:
+    out = []
+    for c in children:
+        d = c.get("data", c)
+        out.append(
+            Story(
+                id=d["id"],
+                title=d.get("title", ""),
+                body=d.get("selftext", ""),
+                score=int(d.get("score") or 0),
+                comments=int(d.get("num_comments") or 0),
+                flair=d.get("link_flair_text") or "",
+                url=f"https://www.reddit.com/r/{config.SUBREDDIT}/comments/{d['id']}/",
+            )
+        )
+    return out
+
+
+def _reddit_oauth() -> list[Story]:
+    cid, secret = config.env("REDDIT_CLIENT_ID"), config.env("REDDIT_CLIENT_SECRET")
+    if not (cid and secret):
+        return []
+    s = _session()
+    tok = s.post(
+        "https://www.reddit.com/api/v1/access_token",
+        auth=(cid, secret),
+        data={"grant_type": "client_credentials"},
+        timeout=30,
+    )
+    tok.raise_for_status()
+    s.headers["Authorization"] = f"bearer {tok.json()['access_token']}"
+    stories = []
+    for window in ("day", "week"):
+        r = s.get(
+            f"https://oauth.reddit.com/r/{config.SUBREDDIT}/top",
+            params={"t": window, "limit": 100},
+            timeout=30,
+        )
+        r.raise_for_status()
+        stories += _from_reddit_children(r.json()["data"]["children"])
+    return stories
+
+
+def _reddit_public() -> list[Story]:
+    s = _session()
+    stories = []
+    for window in ("day", "week"):
+        r = s.get(
+            f"https://www.reddit.com/r/{config.SUBREDDIT}/top.json",
+            params={"t": window, "limit": 100, "raw_json": 1},
+            timeout=30,
+        )
+        r.raise_for_status()
+        stories += _from_reddit_children(r.json()["data"]["children"])
+    return stories
+
+
+def _arctic_shift() -> list[Story]:
+    s = _session()
+    # Posts from 2 to 9 days ago, so votes have had time to settle.
+    now = int(time.time())
+    r = s.get(
+        "https://arctic-shift.photon-reddit.com/api/posts/search",
+        params={
+            "subreddit": config.SUBREDDIT,
+            "after": now - 9 * 86400,
+            "before": now - 2 * 86400,
+            "limit": 100,
+            "sort": "desc",
+            "fields": "id,title,selftext,score,num_comments,link_flair_text",
+        },
+        timeout=60,
+    )
+    r.raise_for_status()
+    return _from_reddit_children(r.json().get("data", []))
+
+
+def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
+    stories: list[Story] = []
+    errors = []
+    for source in (_reddit_oauth, _reddit_public, _arctic_shift):
+        try:
+            stories = source()
+        except Exception as e:  # try the next source
+            errors.append(f"{source.__name__}: {e}")
+            continue
+        if stories:
+            print(f"[fetch] {len(stories)} posts from {source.__name__}")
+            break
+    if not stories:
+        raise RuntimeError("No stories from any source: " + "; ".join(errors))
+
+    seen, good = set(), []
+    for st in stories:
+        if st.id in seen or st.id in exclude_ids:
+            continue
+        seen.add(st.id)
+        if st.flair in SKIP_FLAIRS or st.body in ("", "[removed]", "[deleted]"):
+            continue
+        if not (600 <= len(st.body) <= 9000):
+            continue
+        if st.title.lower().startswith(("update", "meta")):
+            continue
+        if st.relationship_score() < 4:
+            continue
+        good.append(st)
+
+    good.sort(key=lambda s: (s.score + 2 * s.comments) * (1 + s.relationship_score() / 10), reverse=True)
+    return good[:limit]
