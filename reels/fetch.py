@@ -116,7 +116,7 @@ def _arctic_shift() -> list[Story]:
     errors = []
     for after_d, before_d in ((5, 2), (8, 5), (12, 8)):
         # The API sometimes answers 5xx (e.g. 530) for a few minutes: retry with backoff.
-        for attempt in range(4):
+        for attempt in range(3):
             try:
                 r = s.get(
                     "https://arctic-shift.photon-reddit.com/api/posts/search",
@@ -135,19 +135,35 @@ def _arctic_shift() -> list[Story]:
                 break
             except Exception as e:
                 print(f"[fetch] arctic shift window {after_d}-{before_d}d, try {attempt + 1}: {e}")
-                if attempt == 3:
+                if attempt == 2:
                     errors.append(str(e))
                 else:
                     time.sleep(30 * 2 ** attempt)
+        if errors and not stories:
+            break  # still down after retries: stop and let the next source try
     if not stories and errors:
         raise RuntimeError(errors[-1])
     return stories
 
 
+def _pullpush() -> list[Story]:
+    """Backup archive (api.pullpush.io) for when Arctic Shift is down."""
+    s = _session()
+    now = int(time.time())
+    r = s.get(
+        "https://api.pullpush.io/reddit/search/submission/",
+        params={"subreddit": config.SUBREDDIT, "after": now - 12 * 86400, "before": now - 2 * 86400,
+                "size": 100, "sort": "desc", "sort_type": "score"},
+        timeout=60,
+    )
+    r.raise_for_status()
+    return _from_reddit_children(r.json().get("data", []))
+
+
 def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
     stories: list[Story] = []
     errors = []
-    for source in (_reddit_oauth, _reddit_public, _arctic_shift):
+    for source in (_reddit_oauth, _reddit_public, _arctic_shift, _pullpush):
         try:
             stories = source()
         except Exception as e:  # try the next source
