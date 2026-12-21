@@ -126,6 +126,7 @@ def _gemini_models(key: str) -> list[str]:
 def _write_with_gemini(candidates: list[Story]) -> Reel:
     """Free option: Google's Gemini API free tier (key from aistudio.google.com, no card)."""
     import json
+    import time
 
     import requests
 
@@ -137,15 +138,24 @@ def _write_with_gemini(candidates: list[Story]) -> Reel:
                                     + _listing(candidates[:8], 4000)},
     ]
     last_error = ""
-    for model in _gemini_models(key):
+    models = _gemini_models(key)
+    print("[writer] Gemini models to try:", models)
+    for model in models:
         msgs = list(messages)
         for _ in range(2):
-            r = requests.post(
-                f"{GEMINI}/openai/chat/completions",
-                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                json={"model": model, "messages": msgs, "response_format": {"type": "json_object"}},
-                timeout=180,
-            )
+            t0 = time.time()
+            try:
+                r = requests.post(
+                    f"{GEMINI}/openai/chat/completions",
+                    headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                    json={"model": model, "messages": msgs, "response_format": {"type": "json_object"},
+                          "reasoning_effort": "low"},
+                    timeout=300,
+                )
+            except requests.RequestException as e:
+                last_error = f"{model}: {type(e).__name__} after {time.time() - t0:.0f}s"
+                print("[writer]", last_error)
+                break  # try the next model
             try:
                 if r.status_code >= 400:
                     raise ValueError("bad status")
@@ -157,7 +167,7 @@ def _write_with_gemini(candidates: list[Story]) -> Reel:
             text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
             try:
                 reel = Reel.model_validate_json(text)
-                print(f"[writer] script written by {model}")
+                print(f"[writer] script written by {model} in {time.time() - t0:.0f}s")
                 return reel
             except Exception as e:  # ask once more, showing the validation error
                 last_error = f"{model}: invalid JSON: {e}"
