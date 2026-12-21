@@ -1,10 +1,10 @@
-"""Claude picks the best story and turns it into a <30s reel script with scene directions."""
+"""Claude picks the best story and turns it into a <60s (about 40-45s) reel script with scene directions."""
 from __future__ import annotations
 
 from typing import Literal
 
 import anthropic
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from . import config
 from .fetch import Story
@@ -56,7 +56,7 @@ class Reel(BaseModel):
                               "'SHE SCRAPPED / HIS CAR.', 'NOBODY / NOTICED.'")
     verdict_question: str = Field(default="", description="End card question about the main person, "
                                   "max 16 chars, e.g. 'WAS HE WRONG?' or 'WAS SHE WRONG?'")
-    beats: list[Beat] = Field(description="5 to 8 beats")
+    beats: list[Beat] = Field(description="10 to 14 beats")
     youtube_title: str = Field(description="Under 60 chars, curiosity-driven, searchable words, no hashtags")
     caption: str = Field(description="Caption: line 1 is a searchable keyword hook, then 1-2 short lines, "
                                      "then a share prompt, then a specific either/or verdict question")
@@ -66,6 +66,17 @@ class Reel(BaseModel):
     part_label: str = Field(default="", description="'PART 1' or 'PART 2' in a series, '' for a single reel")
     outro_title: str = Field(default="NTA or YTA?", description="End card headline, max 14 chars")
     outro_sub: str = Field(default="COMMENT YOUR VERDICT", description="End card line, max 24 chars")
+
+    @model_validator(mode="after")
+    def _long_enough(self):
+        # Every reel (each series part too) must run 30-60 s; ~4 spoken words a second.
+        words = sum(len(b.narration.split()) for b in self.beats)
+        if words < 120:
+            raise ValueError(f"narration is only {words} words; it must be 130-165 words in total "
+                             "(add beats or detail so the reel runs over 30 seconds)")
+        if words > 190:
+            raise ValueError(f"narration is {words} words; cut it to 130-165 words (under 60 seconds)")
+        return self
 
 
 class Series(BaseModel):
@@ -91,7 +102,7 @@ Rules:
 - Style: very short declarative sentences, often 2-5 words, with deadpan punch lines
   ("Nobody noticed." "She never knew."). Concrete details (numbers, objects, times)
   beat adjectives.
-- The total narration across all beats must be 55-72 words. Beat 1 is a hook that
+- The total narration across all beats must be 130-165 words (about 40-45 seconds spoken). Beat 1 is a hook that
   makes people stop scrolling. The last beat ends on the question, e.g. "Was he
   wrong?" Do not reveal the verdict. Do not say "asshole"; say "wrong".
 - Visual direction: the narrator is always on the LEFT, the other person on the RIGHT.
@@ -121,7 +132,7 @@ Growth rules (these decide whether the reel is pushed to new viewers):
 SERIES_RULES = """
 
 This time write a TWO-PART series from the one story (both parts follow every rule above,
-each part 55-72 words of narration):
+each part 130-165 words of narration):
 - part1: part_label "PART 1". Setup and escalation. Its LAST beat stops right before the
   reveal or the big twist, on a cliffhanger line such as "Then his mom stood up and said
   something nobody expected." It must NOT ask NTA or YTA. outro_title "PART 2 TONIGHT",

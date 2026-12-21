@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import art
+from . import art, config
 from .config import ASSETS, FPS, HEIGHT, WIDTH
 from .tts import OUTRO, BeatTiming
 from .writer import Reel
@@ -84,7 +84,8 @@ def _pop_sound(sr=48000) -> np.ndarray:
 
 
 def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: float, out_path: str) -> float:
-    duration = voice_len + OUTRO
+    # Hold the end card longer if needed so every reel is at least MIN_SECONDS long.
+    duration = max(voice_len + OUTRO, config.MIN_SECONDS)
     nframes = int(math.ceil(duration * FPS))
     bg = _paper().convert("RGBA")
     beat_tags = [art.tag(b.tag_text, b.tag_style) if b.tag_text.strip() else None for b in reel.beats]

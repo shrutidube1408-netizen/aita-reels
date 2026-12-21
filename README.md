@@ -10,12 +10,12 @@ Every day this repo, on GitHub Actions (free):
 
 1. Pulls the top r/AmItheAsshole posts of the week and keeps the relationship ones
    (partners, exes, weddings, in-laws) it hasn't used before.
-2. Has an AI model pick the most argue-able one and rewrite it as a 55-72 word, first-person
+2. Has an AI model pick the most argue-able one and rewrite it as a 130-165 word, first-person
    script (names changed, no copied sentences), with scene directions.
 3. Voices it with Kokoro, an open-weights TTS that runs on the runner (no API cost).
 4. Draws a flat illustrated reel: two characters whose faces and poses change each beat,
    speech bubbles, a prop, big punch-in captions, word-by-word subtitles, a progress bar
-   and a "NTA or YTA?" end card. 1080x1920, 30 fps, under 30 s.
+   and a "NTA or YTA?" end card. 1080x1920, 30 fps, 30 to 60 s (about 40 s).
 5. Attaches the video and post text to a public GitHub release (`reel-YYYY-MM-DD`).
    A Claude scheduled task posts it to Instagram @wasitme.stories through the Windsor.ai
    connector at 5:48 PM New York. If `IG_ACCESS_TOKEN` is set, the job posts to Instagram

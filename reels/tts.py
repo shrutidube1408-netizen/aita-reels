@@ -63,6 +63,11 @@ def synthesize(lines: list[str], gender: str, wav_path: str) -> tuple[list[BeatT
             s, sr = kokoro.create(line, voice=voice, speed=speed, lang="en-us")
             chunks.append(_trim(np.asarray(s, dtype=np.float32), sr))
         total = sum(len(c) for c in chunks) / sr + GAP * (len(chunks) - 1)
+        floor = config.MIN_SECONDS - OUTRO
+        if total < floor and speed > 1.0:  # too short: read a little slower (not below 1.0)
+            speed = max(1.0, speed * total / floor - 0.02)
+            print(f"[tts] {total:.1f}s is under {floor:.1f}s, retrying at speed {speed:.2f}")
+            continue
         if total <= budget:
             break
         speed = min(1.6, speed * total / budget + 0.02)  # too long: read faster and retry

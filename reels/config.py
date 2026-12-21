@@ -28,7 +28,8 @@ VOICE_SPEED = float(env("VOICE_SPEED", "1.18"))
 
 # --- video ---
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
-MAX_SECONDS = float(env("MAX_SECONDS", "29.0"))
+MAX_SECONDS = float(env("MAX_SECONDS", "58.0"))
+MIN_SECONDS = float(env("MIN_SECONDS", "31.0"))
 
 # --- schedule ---
 POST_TIMEZONE = env("POST_TIMEZONE", "America/New_York")

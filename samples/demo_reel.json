@@ -1,21 +1,226 @@
 {
   "chosen_id": "demo",
   "narrator_gender": "female",
-  "left": {"label": "MAYA", "gender": "female", "hair": "brown", "shirt": "pink"},
-  "right": {"label": "JAKE", "gender": "male", "hair": "black", "shirt": "blue"},
+  "left": {
+    "label": "MAYA",
+    "gender": "female",
+    "hair": "brown",
+    "shirt": "pink"
+  },
+  "right": {
+    "label": "JAKE",
+    "gender": "male",
+    "hair": "black",
+    "shirt": "blue"
+  },
   "hook": "He proposed with HER ring",
   "cover_top": "HE PROPOSED",
   "cover_bottom": "WITH HER RING.",
   "verdict_question": "WAS SHE WRONG?",
   "beats": [
-    {"narration": "He proposed in front of his whole family. She said yes.", "emphasis": ["yes"], "left_mood": "happy", "right_mood": "happy", "left_pose": "hands_up", "right_pose": "idle", "bubble_speaker": "right", "bubble_text": "Marry me?", "prop": "ring", "tag_text": "", "tag_style": "red"},
-    {"narration": "Then his sister gasped. She knew that ring.", "emphasis": ["knew"], "left_mood": "shocked", "right_mood": "neutral", "left_pose": "idle", "right_pose": "idle", "bubble_speaker": "none", "bubble_text": "", "prop": "ring", "tag_text": "", "tag_style": "red"},
-    {"narration": "It wasn't Grandma's. It was his ex's.", "emphasis": ["ex's"], "left_mood": "shocked", "right_mood": "sad", "left_pose": "hands_up", "right_pose": "facepalm", "bubble_speaker": "left", "bubble_text": "HER ring?!", "prop": "broken_heart", "tag_text": "", "tag_style": "red"},
-    {"narration": "She gave it back after the breakup. He just kept it. Two years.", "emphasis": ["kept"], "left_mood": "angry", "right_mood": "smug", "left_pose": "arms_crossed", "right_pose": "idle", "bubble_speaker": "right", "bubble_text": "It's a nice ring.", "prop": "ring", "tag_text": "2 YEARS", "tag_style": "red"},
-    {"narration": "She handed it back. Her own ring, or no wedding.", "emphasis": ["no", "wedding"], "left_mood": "angry", "right_mood": "shocked", "left_pose": "point", "right_pose": "hands_up", "bubble_speaker": "left", "bubble_text": "MY OWN RING.", "prop": "ring", "tag_text": "NO WEDDING", "tag_style": "white"},
-    {"narration": "Now his mom calls her ungrateful. Was she wrong?", "emphasis": ["ungrateful"], "left_mood": "sad", "right_mood": "angry", "left_pose": "idle", "right_pose": "arms_crossed", "bubble_speaker": "none", "bubble_text": "", "prop": "question", "tag_text": "", "tag_style": "red"}
+    {
+      "narration": "He proposed in front of his whole family. She said yes.",
+      "emphasis": [
+        "yes"
+      ],
+      "left_mood": "happy",
+      "right_mood": "happy",
+      "left_pose": "hands_up",
+      "right_pose": "idle",
+      "bubble_speaker": "right",
+      "bubble_text": "Marry me?",
+      "prop": "ring",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "Everyone clapped. His mom cried. It was perfect.",
+      "emphasis": [
+        "perfect"
+      ],
+      "left_mood": "happy",
+      "right_mood": "smug",
+      "left_pose": "idle",
+      "right_pose": "idle",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "Three days later, she noticed an engraving inside the band.",
+      "emphasis": [
+        "engraving"
+      ],
+      "left_mood": "neutral",
+      "right_mood": "neutral",
+      "left_pose": "idle",
+      "right_pose": "idle",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "ring",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "Two initials. Neither of them were hers.",
+      "emphasis": [
+        "hers"
+      ],
+      "left_mood": "shocked",
+      "right_mood": "neutral",
+      "left_pose": "hands_up",
+      "right_pose": "idle",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "NOT HER",
+      "tag_style": "red"
+    },
+    {
+      "narration": "It was his ex's ring. The ex he dated for two years.",
+      "emphasis": [
+        "ex's"
+      ],
+      "left_mood": "shocked",
+      "right_mood": "sad",
+      "left_pose": "facepalm",
+      "right_pose": "idle",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "2 YEARS",
+      "tag_style": "red"
+    },
+    {
+      "narration": "He said it was a family heirloom. Too expensive to waste.",
+      "emphasis": [
+        "waste"
+      ],
+      "left_mood": "angry",
+      "right_mood": "neutral",
+      "left_pose": "arms_crossed",
+      "right_pose": "hands_up",
+      "bubble_speaker": "right",
+      "bubble_text": "It's an heirloom.",
+      "prop": "none",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "His ex had given it back after the breakup. He kept it in a drawer.",
+      "emphasis": [
+        "drawer"
+      ],
+      "left_mood": "angry",
+      "right_mood": "sad",
+      "left_pose": "arms_crossed",
+      "right_pose": "idle",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "For five years. Waiting.",
+      "emphasis": [
+        "Waiting"
+      ],
+      "left_mood": "shocked",
+      "right_mood": "neutral",
+      "left_pose": "point",
+      "right_pose": "idle",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "5 YEARS",
+      "tag_style": "red"
+    },
+    {
+      "narration": "She asked for a new ring. Any ring. Even a cheap one.",
+      "emphasis": [
+        "cheap"
+      ],
+      "left_mood": "sad",
+      "right_mood": "neutral",
+      "left_pose": "point",
+      "right_pose": "idle",
+      "bubble_speaker": "left",
+      "bubble_text": "Any other ring.",
+      "prop": "none",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "He said she was being dramatic. His mom agreed.",
+      "emphasis": [
+        "dramatic"
+      ],
+      "left_mood": "angry",
+      "right_mood": "smug",
+      "left_pose": "arms_crossed",
+      "right_pose": "point",
+      "bubble_speaker": "right",
+      "bubble_text": "So dramatic.",
+      "prop": "none",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "So she took the ring off. And put it on the kitchen table.",
+      "emphasis": [
+        "off"
+      ],
+      "left_mood": "neutral",
+      "right_mood": "shocked",
+      "left_pose": "idle",
+      "right_pose": "hands_up",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "ring",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "Now his whole family calls her ungrateful.",
+      "emphasis": [
+        "ungrateful"
+      ],
+      "left_mood": "sad",
+      "right_mood": "smug",
+      "left_pose": "idle",
+      "right_pose": "arms_crossed",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "",
+      "tag_style": "red"
+    },
+    {
+      "narration": "No ring. No wedding. Until he buys her one. Was she wrong?",
+      "emphasis": [
+        "wrong"
+      ],
+      "left_mood": "smug",
+      "right_mood": "sad",
+      "left_pose": "arms_crossed",
+      "right_pose": "facepalm",
+      "bubble_speaker": "none",
+      "bubble_text": "",
+      "prop": "none",
+      "tag_text": "NO WEDDING",
+      "tag_style": "red"
+    }
   ],
   "youtube_title": "He proposed with his ex's ring",
   "caption": "He proposed in front of everyone. Then his sister recognized the ring. 💍\n\nIt was his ex's, and he'd kept it for two years.\n\nWas she wrong? NTA or YTA, comment your verdict 👇",
-  "hashtags": ["aita", "redditstories", "proposal", "relationshipdrama", "storytime"]
+  "hashtags": [
+    "aita",
+    "redditstories",
+    "proposal",
+    "relationshipdrama",
+    "storytime"
+  ]
 }
