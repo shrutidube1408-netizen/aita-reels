@@ -167,7 +167,7 @@ def _gemini_models(key: str) -> list[str]:
     # Best model first, then a fast "lite" model early, since the big ones are often
     # overloaded or slow on the free tier.
     order = preferred + auto[:1] + ["gemini-flash-lite-latest"] + auto[1:3] + [
-        "gemini-flash-latest", "gemini-2.5-flash-lite"]
+        "gemini-flash-latest", "gemini-3.5-flash-lite"]
     seen, out = set(), []
     for n in order:
         if n not in seen:
@@ -181,8 +181,6 @@ def _write_with_gemini(candidates: list[Story], target=Reel, extra: str = ""):
     import json
     import time
 
-    import requests
-
     key = config.env("GEMINI_API_KEY")
     schema = json.dumps(target.model_json_schema())
     messages = [
@@ -193,6 +191,26 @@ def _write_with_gemini(candidates: list[Story], target=Reel, extra: str = ""):
     last_error = ""
     models = _gemini_models(key)
     print("[writer] Gemini models to try:", models)
+    # The free tier often answers 503 "high demand" for a few minutes: go round the
+    # models up to 4 times, waiting longer each round, before giving up.
+    for attempt in range(4):
+        if attempt:
+            print(f"[writer] all models busy, waiting {90 * attempt}s before round {attempt + 1}")
+            time.sleep(90 * attempt)
+        reel = _gemini_round(models, messages, key, target)
+        if not isinstance(reel, str):
+            return reel
+        last_error = reel
+    raise RuntimeError("Gemini could not write a script: " + last_error)
+
+
+def _gemini_round(models, messages, key, target):
+    """One pass over the models. Returns the parsed script, or the last error as a string."""
+    import time
+
+    import requests
+
+    last_error = ""
     for model in models:
         msgs = list(messages)
         for _ in range(2):
@@ -229,7 +247,7 @@ def _write_with_gemini(candidates: list[Story], target=Reel, extra: str = ""):
                     {"role": "assistant", "content": text},
                     {"role": "user", "content": f"That JSON did not match the schema: {e}. Reply with corrected JSON only."},
                 ]
-    raise RuntimeError("Gemini could not write a script: " + last_error)
+    return last_error
 
 
 def _write_with_claude(candidates: list[Story], target=Reel, extra: str = ""):
