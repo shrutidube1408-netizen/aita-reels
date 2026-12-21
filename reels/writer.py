@@ -70,13 +70,73 @@ Rules:
 - Keep everything brand-safe for Instagram and YouTube: no slurs, no explicit content."""
 
 
-def write_reel(candidates: list[Story]) -> tuple[Reel, Story]:
-    client = anthropic.Anthropic()
-    listing = "\n\n".join(
+def _listing(candidates: list[Story], body_chars: int) -> str:
+    return "\n\n".join(
         f"<candidate id=\"{s.id}\" score=\"{s.score}\" comments=\"{s.comments}\">\n"
-        f"<title>{s.title}</title>\n<body>{s.body[:6000]}</body>\n</candidate>"
+        f"<title>{s.title}</title>\n<body>{s.body[:body_chars]}</body>\n</candidate>"
         for s in candidates
     )
+
+
+def write_reel(candidates: list[Story]) -> tuple[Reel, Story]:
+    if config.env("ANTHROPIC_API_KEY"):
+        reel = _write_with_claude(candidates)
+    else:
+        reel = _write_with_github_models(candidates)
+    by_id = {s.id: s for s in candidates}
+    return reel, by_id.get(reel.chosen_id) or candidates[0]
+
+
+def _write_with_github_models(candidates: list[Story]) -> Reel:
+    """Free option: GitHub Models, using the workflow's own GITHUB_TOKEN (no key, no billing).
+
+    The free tier caps each request at roughly 8k tokens in, so only the top few
+    candidates go in, trimmed."""
+    import json
+
+    import requests
+
+    token = config.env("GITHUB_TOKEN")
+    if not token:
+        raise RuntimeError("Set ANTHROPIC_API_KEY, or run in GitHub Actions with `models: read`")
+    schema = json.dumps(Reel.model_json_schema())
+    messages = [
+        {"role": "system", "content": SYSTEM + "\n\nReply with ONLY a JSON object matching this JSON schema:\n" + schema},
+        {"role": "user", "content": "Here are today's candidate posts. Pick one and write the reel.\n\n"
+                                    + _listing(candidates[:5], 2000)},
+    ]
+    last_error = ""
+    for model in (config.env("GITHUB_MODEL", "openai/gpt-4.1"), "openai/gpt-4o", "openai/gpt-4.1-mini"):
+        for _ in range(2):
+            r = requests.post(
+                "https://models.github.ai/inference/chat/completions",
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                json={"model": model, "messages": messages, "response_format": {"type": "json_object"},
+                      "max_tokens": 3000},
+                timeout=120,
+            )
+            if r.status_code >= 400:
+                last_error = f"{model}: HTTP {r.status_code} {r.text[:300]}"
+                print("[writer]", last_error)
+                break  # try the next model
+            text = r.json()["choices"][0]["message"]["content"]
+            try:
+                reel = Reel.model_validate_json(text)
+                print(f"[writer] script written by {model}")
+                return reel
+            except Exception as e:  # ask once more, showing the validation error
+                last_error = f"{model}: invalid JSON: {e}"
+                print("[writer]", last_error[:300])
+                messages = messages[:2] + [
+                    {"role": "assistant", "content": text},
+                    {"role": "user", "content": f"That JSON did not match the schema: {e}. Reply with corrected JSON only."},
+                ]
+    raise RuntimeError("GitHub Models could not write a script: " + last_error)
+
+
+def _write_with_claude(candidates: list[Story]) -> Reel:
+    client = anthropic.Anthropic()
+    listing = _listing(candidates, 6000)
     response = client.beta.messages.parse(
         model=config.CLAUDE_MODEL,
         max_tokens=16000,
@@ -92,7 +152,4 @@ def write_reel(candidates: list[Story]) -> tuple[Reel, Story]:
     )
     if response.stop_reason == "refusal" or response.parsed_output is None:
         raise RuntimeError(f"Claude did not return a script (stop_reason={response.stop_reason})")
-    reel = response.parsed_output
-    by_id = {s.id: s for s in candidates}
-    story = by_id.get(reel.chosen_id) or candidates[0]
-    return reel, story
+    return response.parsed_output

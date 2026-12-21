@@ -4,7 +4,7 @@ Every day this repo, on GitHub Actions (free):
 
 1. Pulls the top r/AmItheAsshole posts of the week and keeps the relationship ones
    (partners, exes, weddings, in-laws) it hasn't used before.
-2. Has Claude pick the most argue-able one and rewrite it as a 55-72 word, first-person
+2. Has an AI model pick the most argue-able one and rewrite it as a 55-72 word, first-person
    script (names changed, no copied sentences), with scene directions.
 3. Voices it with Kokoro, an open-weights TTS that runs on the runner (no API cost).
 4. Draws a flat illustrated reel: two characters whose faces and poses change each beat,
@@ -28,7 +28,7 @@ Add these in **Settings > Secrets and variables > Actions > Secrets**:
 
 | Secret | Where it comes from |
 |---|---|
-| `ANTHROPIC_API_KEY` | platform.claude.com > API keys. Each script is one call, a few cents a day. |
+| `ANTHROPIC_API_KEY` | Optional. Without it the script is written for free by GitHub Models (GPT-4.1) using the workflow's own token. With it, Claude writes it (a few cents a day). |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | See Instagram below |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | See YouTube below |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Optional. Reddit now approves API apps one by one; without them the job uses Reddit's public listing, then the Arctic Shift archive. |
