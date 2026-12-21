@@ -42,61 +42,24 @@ def wait_until_post_time() -> None:
         time.sleep(wait)
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--now", action="store_true", help="publish immediately")
-    ap.add_argument("--no-post", action="store_true", help="render only")
-    ap.add_argument("--script", help="render a saved script JSON instead of fetching a story")
-    ap.add_argument("--only", choices=["instagram", "youtube"], help="publish to one platform")
-    args = ap.parse_args()
-
-    state = load_state()
-    today = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date().isoformat()
-    if not args.no_post and any(e.get("date") == today and e.get("youtube") for e in state):
-        print("[run] already posted today")
-        return 0
-
-    config.OUT_DIR.mkdir(exist_ok=True)
-    if args.script:
-        reel = Reel.model_validate(json.loads(open(args.script).read()))
-        story_id, story_url = reel.chosen_id, ""
-    else:
-        from reels.fetch import fetch_candidates
-        from reels.writer import write_reel
-        used = {e["reddit_id"] for e in state if e.get("reddit_id")}
-        candidates = fetch_candidates(used)
-        print(f"[run] {len(candidates)} candidate stories")
-        reel, story = write_reel(candidates)
-        story_id, story_url = story.id, story.url
-        print(f"[run] picked {story.id}: {story.title}")
-
-    stem = config.OUT_DIR / f"{today}_{story_id}"
-    stem.with_suffix(".json").write_text(reel.model_dump_json(indent=2))
-    wav, mp4 = str(stem) + ".wav", str(stem) + ".mp4"
-    timings, vlen = tts.synthesize([b.narration for b in reel.beats], reel.narrator_gender, wav)
-    dur = render.render(reel, timings, wav, vlen, mp4)
-    print(f"[run] rendered {mp4} ({dur:.1f}s)")
-    if args.no_post:
-        return 0
-
+def publish_one(reel: Reel, mp4: str, today: str, slot: str, story_id: str, story_url: str,
+                state: list[dict], args) -> list[str]:
     tags = " ".join("#" + h.lstrip("#") for h in reel.hashtags)
     credit = "Story inspired by a post on r/AmItheAsshole. Names changed. AI voice."
     caption = f"{reel.caption}\n\n{credit}\n\n{tags}"
+    yt_title = reel.youtube_title.replace("#shorts", "").strip()
 
     # Public copy of the video + post text, picked up by the Instagram (Windsor.ai) poster.
     if config.env("PUBLISH_RELEASE") == "1":
         publish.github_release(mp4, {
-            "date": today, "reddit_id": story_id, "caption": caption,
-            "youtube_title": reel.youtube_title, "hashtags": reel.hashtags,
-            "thumb_offset_ms": 900,
-        }, tag=f"reel-{today}")
+            "date": today, "slot": slot, "reddit_id": story_id, "caption": caption,
+            "youtube_title": yt_title, "hashtags": reel.hashtags,
+            "first_comment": reel.first_comment, "thumb_offset_ms": 900,
+        }, tag=f"reel-{today}-{slot}")
 
-    if not args.now:
-        wait_until_post_time()
-
-    entry = next((e for e in state if e.get("date") == today and e.get("reddit_id") == story_id), None)
+    entry = next((e for e in state if e.get("date") == today and e.get("slot") == slot), None)
     if entry is None:
-        entry = {"date": today, "reddit_id": story_id, "url": story_url, "title": reel.youtube_title}
+        entry = {"date": today, "slot": slot, "reddit_id": story_id, "url": story_url, "title": yt_title}
         state.append(entry)
     failed = []
     if args.only in (None, "instagram") and not entry.get("instagram") and config.IG_ACCESS_TOKEN:
@@ -106,10 +69,75 @@ def main() -> int:
             failed.append(f"instagram: {e}")
     if args.only in (None, "youtube") and not entry.get("youtube") and config.YT_REFRESH_TOKEN:
         try:
-            entry["youtube"] = publish.youtube(mp4, reel.youtube_title, caption, reel.hashtags)
+            entry["youtube"] = publish.youtube(mp4, yt_title + " #shorts", caption, reel.hashtags)
         except Exception as e:
             failed.append(f"youtube: {e}")
     save_state(state)
+    return failed
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--now", action="store_true", help="publish immediately")
+    ap.add_argument("--no-post", action="store_true", help="render only")
+    ap.add_argument("--script", help="render a saved script JSON instead of fetching a story")
+    ap.add_argument("--only", choices=["instagram", "youtube"], help="publish to one platform")
+    ap.add_argument("--slot", default="s1",
+                    help="s1 = one standalone reel; s2 = a two-part series (published as s2 and s3)")
+    args = ap.parse_args()
+    series = args.slot == "s2"
+
+    state = load_state()
+    today = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date().isoformat()
+    if not args.no_post and any(e.get("date") == today and e.get("slot") == args.slot for e in state):
+        print(f"[run] slot {args.slot} already done today")
+        return 0
+
+    config.OUT_DIR.mkdir(exist_ok=True)
+    if args.script:
+        data = json.loads(open(args.script).read())
+        if "part1" in data:
+            from reels.writer import Series
+            written = Series.model_validate(data)
+            series = True
+        else:
+            written = Reel.model_validate(data)
+        story_id, story_url = written.chosen_id, ""
+    else:
+        from reels.fetch import fetch_candidates
+        from reels.writer import write_reel
+        used = {e["reddit_id"] for e in state if e.get("reddit_id")}
+        candidates = fetch_candidates(used)
+        print(f"[run] {len(candidates)} candidate stories")
+        written, story = write_reel(candidates, series=series)
+        story_id, story_url = story.id, story.url
+        print(f"[run] picked {story.id}: {story.title}")
+
+    if series:
+        parts = [("s2", written.part1), ("s3", written.part2)]
+    else:
+        parts = [(args.slot, written)]
+
+    videos = []
+    for slot, reel in parts:
+        stem = config.OUT_DIR / f"{today}_{slot}_{story_id}"
+        stem.with_suffix(".json").write_text(reel.model_dump_json(indent=2))
+        wav, mp4 = str(stem) + ".wav", str(stem) + ".mp4"
+        timings, vlen = tts.synthesize([b.narration for b in reel.beats], reel.narrator_gender, wav)
+        dur = render.render(reel, timings, wav, vlen, mp4)
+        print(f"[run] rendered {mp4} ({dur:.1f}s)")
+        videos.append((slot, reel, mp4))
+    if args.no_post:
+        return 0
+
+    # YouTube uploads from this unaudited API project are private until made public by hand,
+    # so they go up straight away. Set WAIT_FOR_POST_TIME=1 to hold publishing until POST_HOUR.
+    if not args.now and config.env("WAIT_FOR_POST_TIME") == "1":
+        wait_until_post_time()
+
+    failed = []
+    for slot, reel, mp4 in videos:
+        failed += publish_one(reel, mp4, today, slot, story_id, story_url, state, args)
     for f in failed:
         print("[error]", f, file=sys.stderr)
     return 1 if failed else 0

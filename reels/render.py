@@ -77,6 +77,15 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
     hook_font = _text_fit(reel.hook.upper(), 940, 120)
     sub_font = art.font("Nunito.ttf", 58)
     rng = random.Random(1)
+    part_badge = None
+    if reel.part_label.strip():
+        bf = art.font("ArchivoBlack-Regular.ttf", 44)
+        label = reel.part_label.strip().upper()
+        w = int(bf.getlength(label)) + 56
+        part_badge = Image.new("RGBA", (w, 72), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(part_badge)
+        bd.rounded_rectangle((0, 0, w - 1, 71), 20, fill=art.RED)
+        bd.text((w // 2, 36), label, font=bf, fill=(255, 255, 255), anchor="mm")
 
     # --- audio: voice + a soft pop on every beat + optional music bed
     sfx_path = Path(out_path).with_suffix(".sfx.wav")
@@ -174,12 +183,17 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
             widths = [sub_font.getlength(w) for w in words]
             total = sum(widths) + space * (len(words) - 1)
             x0 = WIDTH / 2 - total / 2
-            d.rounded_rectangle((x0 - 30, 1560, x0 + total + 30, 1660), 26, fill=(43, 40, 38))
+            d.rounded_rectangle((x0 - 30, 1450, x0 + total + 30, 1550), 26, fill=(43, 40, 38))
             x = x0
             for w, wd, wobj in zip(words, widths, chunk):
                 col = (255, 214, 90) if wobj is active else (255, 255, 255)
-                d.text((x, 1610), w, font=sub_font, fill=col, anchor="lm")
+                d.text((x, 1500), w, font=sub_font, fill=col, anchor="lm")
                 x += wd + space
+
+        # series badge, e.g. PART 1
+        if part_badge is not None:
+            frame.alpha_composite(part_badge, (WIDTH // 2 - part_badge.width // 2, 180))
+            d = ImageDraw.Draw(frame)
 
         # progress bar
         d.rectangle((0, HEIGHT - 14, int(WIDTH * min(1, t / duration)), HEIGHT), fill=art.RED[:3])
@@ -192,10 +206,11 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
             d = ImageDraw.Draw(frame)
             s = art.ease_out_back(k)
             f1 = art.font("Anton-Regular.ttf", max(10, int(200 * s)))
-            d.text((WIDTH // 2, 820), "NTA or YTA?", font=f1, fill=art.RED[:3], anchor="mm")
-            f2 = art.font("ArchivoBlack-Regular.ttf", max(10, int(58 * s)))
-            d.text((WIDTH // 2, 1010), "COMMENT YOUR VERDICT", font=f2, fill=art.INK[:3], anchor="mm")
-            d.text((WIDTH // 2, 1090), "follow for a new story daily", font=art.font("Nunito.ttf", 44),
+            f1 = _text_fit(reel.outro_title, 960, max(10, int(200 * s)))
+            d.text((WIDTH // 2, 820), reel.outro_title, font=f1, fill=art.RED[:3], anchor="mm")
+            f2 = _text_fit(reel.outro_sub.upper(), 960, max(10, int(58 * s)), "ArchivoBlack-Regular.ttf")
+            d.text((WIDTH // 2, 1010), reel.outro_sub.upper(), font=f2, fill=art.INK[:3], anchor="mm")
+            d.text((WIDTH // 2, 1090), "new stories every day", font=art.font("Nunito.ttf", 44),
                    fill=(90, 84, 78), anchor="mm")
 
         proc.stdin.write(frame.convert("RGB").tobytes())

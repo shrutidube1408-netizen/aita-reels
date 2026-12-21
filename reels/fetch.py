@@ -109,22 +109,31 @@ def _reddit_public() -> list[Story]:
 
 def _arctic_shift() -> list[Story]:
     s = _session()
-    # Posts from 2 to 9 days ago, so votes have had time to settle.
+    # Posts from 2 to 12 days ago, so votes have had time to settle. Several windows,
+    # because the API returns at most 100 posts a call and we post 3 reels a day.
     now = int(time.time())
-    r = s.get(
-        "https://arctic-shift.photon-reddit.com/api/posts/search",
-        params={
-            "subreddit": config.SUBREDDIT,
-            "after": now - 9 * 86400,
-            "before": now - 2 * 86400,
-            "limit": 100,
-            "sort": "desc",
-            "fields": "id,title,selftext,score,num_comments,link_flair_text",
-        },
-        timeout=60,
-    )
-    r.raise_for_status()
-    return _from_reddit_children(r.json().get("data", []))
+    stories: list[Story] = []
+    for after_d, before_d in ((5, 2), (8, 5), (12, 8)):
+        try:
+            r = s.get(
+                "https://arctic-shift.photon-reddit.com/api/posts/search",
+                params={
+                    "subreddit": config.SUBREDDIT,
+                    "after": now - after_d * 86400,
+                    "before": now - before_d * 86400,
+                    "limit": 100,
+                    "sort": "desc",
+                    "fields": "id,title,selftext,score,num_comments,link_flair_text",
+                },
+                timeout=60,
+            )
+            r.raise_for_status()
+            stories += _from_reddit_children(r.json().get("data", []))
+        except Exception as e:
+            if not stories and before_d == 2:
+                raise
+            print(f"[fetch] arctic shift window {after_d}-{before_d}d failed: {e}")
+    return stories
 
 
 def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:

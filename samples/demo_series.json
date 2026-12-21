@@ -1,0 +1,161 @@
+{
+  "chosen_id": "demo",
+  "part1": {
+    "chosen_id": "demo",
+    "narrator_gender": "female",
+    "left": {
+      "label": "ME",
+      "gender": "female",
+      "hair": "brown",
+      "shirt": "pink"
+    },
+    "right": {
+      "label": "JAKE",
+      "gender": "male",
+      "hair": "black",
+      "shirt": "blue"
+    },
+    "hook": "SHE KNEW THAT RING",
+    "beats": [
+      {
+        "narration": "My boyfriend proposed to me last night, in front of his whole family.",
+        "caption": "HE PROPOSED",
+        "left_mood": "happy",
+        "right_mood": "happy",
+        "left_pose": "hands_up",
+        "right_pose": "idle",
+        "bubble_speaker": "right",
+        "bubble_text": "Marry me?",
+        "prop": "ring"
+      },
+      {
+        "narration": "I said yes. Then his sister gasped and said, that's Grandma's ring.",
+        "caption": "GRANDMA'S RING",
+        "left_mood": "shocked",
+        "right_mood": "neutral",
+        "left_pose": "idle",
+        "right_pose": "idle",
+        "bubble_speaker": "none",
+        "bubble_text": "",
+        "prop": "ring"
+      },
+      {
+        "narration": "Then she pulled me aside and told me something I can't unhear.",
+        "caption": "WAIT WHAT",
+        "left_mood": "shocked",
+        "right_mood": "neutral",
+        "left_pose": "idle",
+        "right_pose": "idle",
+        "bubble_speaker": "none",
+        "bubble_text": "",
+        "prop": "question"
+      }
+    ],
+    "youtube_title": "Part 1: He proposed with a ring his sister recognized",
+    "caption": "He proposed in front of everyone. Then his sister recognized the ring.\nNTA or YTA? Comment your verdict.",
+    "hashtags": [
+      "aita",
+      "redditstories",
+      "amitheasshole",
+      "relationships",
+      "storytime",
+      "proposal",
+      "relationshipdrama",
+      "reels"
+    ],
+    "part_label": "PART 1",
+    "outro_title": "PART 2 TONIGHT",
+    "outro_sub": "FOLLOW SO YOU DON'T MISS IT",
+    "first_comment": "What do you think the sister knew? Guess below \ud83d\udc47"
+  },
+  "part2": {
+    "chosen_id": "demo",
+    "narrator_gender": "female",
+    "left": {
+      "label": "ME",
+      "gender": "female",
+      "hair": "brown",
+      "shirt": "pink"
+    },
+    "right": {
+      "label": "JAKE",
+      "gender": "male",
+      "hair": "black",
+      "shirt": "blue"
+    },
+    "hook": "He proposed... with HER ring?",
+    "beats": [
+      {
+        "narration": "Last time: my boyfriend proposed and his sister recognized the ring.",
+        "caption": "HE PROPOSED",
+        "left_mood": "happy",
+        "right_mood": "happy",
+        "left_pose": "hands_up",
+        "right_pose": "idle",
+        "bubble_speaker": "right",
+        "bubble_text": "Marry me?",
+        "prop": "ring"
+      },
+      {
+        "narration": "Turns out it wasn't Grandma's. It was his ex's.",
+        "caption": "HIS EX'S?!",
+        "left_mood": "shocked",
+        "right_mood": "sad",
+        "left_pose": "hands_up",
+        "right_pose": "facepalm",
+        "bubble_speaker": "left",
+        "bubble_text": "HER ring?!",
+        "prop": "broken_heart"
+      },
+      {
+        "narration": "She gave it back after their breakup, and he just kept it.",
+        "caption": "HE KEPT IT",
+        "left_mood": "angry",
+        "right_mood": "smug",
+        "left_pose": "arms_crossed",
+        "right_pose": "idle",
+        "bubble_speaker": "right",
+        "bubble_text": "It's a nice ring!",
+        "prop": "money"
+      },
+      {
+        "narration": "I handed it back and said I want my own ring, or no wedding.",
+        "caption": "NO WEDDING",
+        "left_mood": "angry",
+        "right_mood": "shocked",
+        "left_pose": "point",
+        "right_pose": "hands_up",
+        "bubble_speaker": "left",
+        "bubble_text": "My own ring.",
+        "prop": "ring"
+      },
+      {
+        "narration": "Now his mom says I'm ungrateful and embarrassed him. So... am I wrong?",
+        "caption": "UNGRATEFUL?",
+        "left_mood": "sad",
+        "right_mood": "angry",
+        "left_pose": "idle",
+        "right_pose": "arms_crossed",
+        "bubble_speaker": "right",
+        "bubble_text": "Ungrateful!",
+        "prop": "question"
+      }
+    ],
+    "youtube_title": "Part 2: The ring belonged to his ex",
+    "caption": "He proposed in front of everyone. Then his sister recognized the ring.\nNTA or YTA? Comment your verdict.",
+    "hashtags": [
+      "aita",
+      "redditstories",
+      "amitheasshole",
+      "relationships",
+      "storytime",
+      "proposal",
+      "relationshipdrama",
+      "reels"
+    ],
+    "part_label": "PART 2",
+    "outro_title": "NTA or YTA?",
+    "outro_sub": "COMMENT YOUR VERDICT",
+    "first_comment": "Team ring back or team keep it? \ud83d\udc47"
+  }
+}

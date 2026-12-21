@@ -1,15 +1,21 @@
-name: Daily AITA reel
+name: Daily AITA reels
 
 on:
   schedule:
-    # Starts ~2.5 h before the post time so the video is ready early; run.py then waits
-    # until POST_HOUR in POST_TIMEZONE for YouTube. The Instagram post is made by a
-    # Claude scheduled task (Windsor.ai) at 5:48 PM New York from the public release.
-    - cron: "30 20 * * *"
+    # Three reels a day, posted to Instagram by a Claude scheduled task (Windsor.ai) at
+    # 12:18 PM, 5:48 PM and 8:48 PM New York. These runs make the videos ~1.5 h earlier.
+    # GitHub cron is UTC: 15:40 UTC = 10:40 AM New York (EST), 20:40 UTC = 3:40 PM.
+    - cron: "40 15 * * *"   # s1: one standalone story for the lunchtime post
+    - cron: "40 20 * * *"   # s2: a two-part story, Part 1 (5:48 PM) and Part 2 (8:48 PM)
   workflow_dispatch:
     inputs:
+      slot:
+        description: "s1 = standalone reel, s2 = two-part series (Part 1 + Part 2)"
+        default: s1
+        type: choice
+        options: [s1, s2]
       mode:
-        description: "full = post now, render = make the video only"
+        description: "full = render and publish, render = make the video only"
         default: render
         type: choice
         options: [render, full]
@@ -24,7 +30,7 @@ permissions:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 90
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}        # free script writer
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # optional paid alternative
@@ -33,10 +39,10 @@ jobs:
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
       REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
       REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
       POST_TIMEZONE: ${{ vars.POST_TIMEZONE || 'America/New_York' }}
-      POST_HOUR: ${{ vars.POST_HOUR || '18' }}
       PUBLISH_RELEASE: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -57,12 +63,14 @@ jobs:
           mkdir -p models
           [ -f models/kokoro-v1.0.onnx ] || curl -sL -o models/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
           [ -f models/voices-v1.0.bin ] || curl -sL -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
-      - name: Make and post today's reel
+      - name: Make and publish the reel(s)
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.mode }}" = "full" ]; then python run.py --now; else python run.py --no-post; fi
+            SLOT="${{ inputs.slot }}"
+            if [ "${{ inputs.mode }}" = "full" ]; then python run.py --slot "$SLOT" --now; else python run.py --slot "$SLOT" --no-post; fi
           else
-            python run.py
+            if [ "${{ github.event.schedule }}" = "40 20 * * *" ]; then SLOT=s2; else SLOT=s1; fi
+            python run.py --slot "$SLOT"
           fi
       - name: Save the video
         if: always()
@@ -77,4 +85,4 @@ jobs:
           git config user.name "aita-reels-bot"
           git config user.email "actions@users.noreply.github.com"
           git add state/posted.json
-          git diff --cached --quiet || (git commit -m "Log posted reel" && git push)
+          git diff --cached --quiet || (git commit -m "Log posted reel" && git pull --rebase && git push)

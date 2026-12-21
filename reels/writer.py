@@ -43,11 +43,23 @@ class Reel(BaseModel):
     narrator_gender: Literal["female", "male"]
     left: Character = Field(description="The narrator (OP)")
     right: Character = Field(description="The partner/other person in the conflict")
-    hook: str = Field(description="On-screen title for the first seconds, max 6 words")
+    hook: str = Field(description="On-screen title for the first seconds, max 6 words, a curiosity gap")
     beats: list[Beat] = Field(description="5 to 8 beats")
-    youtube_title: str = Field(description="Under 70 chars, curiosity-driven, ends with #shorts")
-    caption: str = Field(description="Instagram/YouTube caption, 2-4 short lines, ends asking NTA or YTA")
-    hashtags: list[str] = Field(description="6-10 hashtags without #")
+    youtube_title: str = Field(description="Under 60 chars, curiosity-driven, searchable words, no hashtags")
+    caption: str = Field(description="Caption: line 1 is a searchable keyword hook, then 1-2 short lines, "
+                                     "then a share prompt, then a specific either/or verdict question")
+    hashtags: list[str] = Field(description="4-6 niche hashtags without #")
+    first_comment: str = Field(default="", description="Comment the account posts first and pins: a "
+                               "specific either/or question about the story, max 20 words, one emoji")
+    part_label: str = Field(default="", description="'PART 1' or 'PART 2' in a series, '' for a single reel")
+    outro_title: str = Field(default="NTA or YTA?", description="End card headline, max 14 chars")
+    outro_sub: str = Field(default="COMMENT YOUR VERDICT", description="End card line, max 24 chars")
+
+
+class Series(BaseModel):
+    chosen_id: str = Field(description="id of the story you picked")
+    part1: Reel = Field(description="Part 1: setup, ends on a cliffhanger right before the big reveal")
+    part2: Reel = Field(description="Part 2: one-line recap, the reveal and what happened next, ends on the question")
 
 
 SYSTEM = """You write scripts for a faceless short-video account that retells relationship
@@ -70,7 +82,40 @@ Rules:
 - Visual direction: the narrator is always on the LEFT, the other person on the RIGHT.
   Moods and poses should change between beats to match the drama. Use a prop when an
   object matters to the story. Captions are the 1-3 most dramatic words of the beat.
-- Keep everything brand-safe for Instagram and YouTube: no slurs, no explicit content."""
+- Keep everything brand-safe for Instagram and YouTube: no slurs, no explicit content.
+
+Growth rules (these decide whether the reel is pushed to new viewers):
+- The first 2 seconds decide everything. Beat 1 drops the viewer into the conflict with
+  the most shocking fact, never a slow setup ("So, my boyfriend and I..." is banned).
+  Good openings: "My fiance invited his ex to our wedding. As my bridesmaid." /
+  "I found out why my husband's family hates me. It was in the group chat."
+  The hook title is a curiosity gap that the story answers, e.g. "HE KEPT HER RING?!"
+- Every beat must add new information or escalate. No filler, no moral lessons.
+- Pick stories where commenters will split roughly 50/50, or where there is a twist.
+- Caption line 1 reads like a search: who + what, e.g. "Boyfriend proposed with his ex's
+  ring". Then one line of tension. Then a share prompt that fits the story, e.g.
+  "Send this to the friend who'd lose it at her MIL". Then the verdict question made
+  specific to this story ("Was she wrong to cancel, or was he? NTA or YTA").
+- Hashtags: 4-6, specific to the story's topic (e.g. aita, redditstories, mil, wedding
+  drama, relationshipadvice). Never generic tags like fyp, viral, explore, reels.
+- first_comment is a pinned poll-style question that is easy to answer in one word,
+  e.g. "Team bride or team groom? 👇"."""
+
+SERIES_RULES = """
+
+This time write a TWO-PART series from the one story (both parts follow every rule above,
+each part 55-72 words of narration):
+- part1: part_label "PART 1". Setup and escalation. Its LAST beat stops right before the
+  reveal or the big twist, on a cliffhanger line such as "Then his mom stood up and said
+  something nobody expected." It must NOT ask NTA or YTA. outro_title "PART 2 TONIGHT",
+  outro_sub "FOLLOW SO YOU DON'T MISS IT". Its caption says Part 2 is out tonight and asks
+  people to guess what happened next in the comments. youtube_title starts "Part 1:".
+  first_comment asks them to guess what happens next.
+- part2: part_label "PART 2". Beat 1 recaps part 1 in one sentence ("Last time: ...").
+  Then the reveal, what happened after (use the post's edits or updates if any), and it
+  ends on the verdict question. Same characters as part1 (same labels, hair, shirts).
+  Its caption mentions Part 1 is the previous reel. youtube_title starts "Part 2:".
+Set chosen_id to the story's id."""
 
 
 def _listing(candidates: list[Story], body_chars: int) -> str:
@@ -81,11 +126,13 @@ def _listing(candidates: list[Story], body_chars: int) -> str:
     )
 
 
-def write_reel(candidates: list[Story]) -> tuple[Reel, Story]:
+def write_reel(candidates: list[Story], series: bool = False):
+    """Returns (Reel, Story), or (Series, Story) when series=True."""
+    model, extra = (Series, SERIES_RULES) if series else (Reel, "")
     if config.env("ANTHROPIC_API_KEY"):
-        reel = _write_with_claude(candidates)
+        reel = _write_with_claude(candidates, model, extra)
     elif config.env("GEMINI_API_KEY"):
-        reel = _write_with_gemini(candidates)
+        reel = _write_with_gemini(candidates, model, extra)
     else:
         raise RuntimeError("Add a GEMINI_API_KEY (free) or ANTHROPIC_API_KEY secret")
     by_id = {s.id: s for s in candidates}
@@ -126,7 +173,7 @@ def _gemini_models(key: str) -> list[str]:
     return out
 
 
-def _write_with_gemini(candidates: list[Story]) -> Reel:
+def _write_with_gemini(candidates: list[Story], target=Reel, extra: str = ""):
     """Free option: Google's Gemini API free tier (key from aistudio.google.com, no card)."""
     import json
     import time
@@ -134,9 +181,9 @@ def _write_with_gemini(candidates: list[Story]) -> Reel:
     import requests
 
     key = config.env("GEMINI_API_KEY")
-    schema = json.dumps(Reel.model_json_schema())
+    schema = json.dumps(target.model_json_schema())
     messages = [
-        {"role": "system", "content": SYSTEM + "\n\nReply with ONLY a JSON object matching this JSON schema:\n" + schema},
+        {"role": "system", "content": SYSTEM + extra + "\n\nReply with ONLY a JSON object matching this JSON schema:\n" + schema},
         {"role": "user", "content": "Here are today's candidate posts. Pick one and write the reel.\n\n"
                                     + _listing(candidates[:8], 4000)},
     ]
@@ -169,7 +216,7 @@ def _write_with_gemini(candidates: list[Story]) -> Reel:
                 break  # try the next model
             text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
             try:
-                reel = Reel.model_validate_json(text)
+                reel = target.model_validate_json(text)
                 print(f"[writer] script written by {model} in {time.time() - t0:.0f}s")
                 return reel
             except Exception as e:  # ask once more, showing the validation error
@@ -182,13 +229,13 @@ def _write_with_gemini(candidates: list[Story]) -> Reel:
     raise RuntimeError("Gemini could not write a script: " + last_error)
 
 
-def _write_with_claude(candidates: list[Story]) -> Reel:
+def _write_with_claude(candidates: list[Story], target=Reel, extra: str = ""):
     client = anthropic.Anthropic()
     listing = _listing(candidates, 6000)
     response = client.beta.messages.parse(
         model=config.CLAUDE_MODEL,
         max_tokens=16000,
-        system=SYSTEM,
+        system=SYSTEM + extra,
         output_config={"effort": "medium"},
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
@@ -196,7 +243,7 @@ def _write_with_claude(candidates: list[Story]) -> Reel:
             "role": "user",
             "content": "Here are today's candidate posts. Pick one and write the reel.\n\n" + listing,
         }],
-        output_format=Reel,
+        output_format=target,
     )
     if response.stop_reason == "refusal" or response.parsed_output is None:
         raise RuntimeError(f"Claude did not return a script (stop_reason={response.stop_reason})")
