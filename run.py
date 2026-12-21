@@ -109,7 +109,14 @@ def main() -> int:
         used = {e["reddit_id"] for e in state if e.get("reddit_id")}
         candidates = fetch_candidates(used)
         print(f"[run] {len(candidates)} candidate stories")
-        written, story = write_reel(candidates, series=series)
+        try:
+            written, story = write_reel(candidates, series=series)
+        except Exception as e:
+            if not series:
+                raise
+            print(f"[run] two-part script failed ({e}); making one standalone reel for s2")
+            series = False
+            written, story = write_reel(candidates)
         story_id, story_url = story.id, story.url
         print(f"[run] picked {story.id}: {story.title}")
 
@@ -117,6 +124,8 @@ def main() -> int:
         parts = [("s2", written.part1), ("s3", written.part2)]
     else:
         parts = [(args.slot, written)]
+    if not series and args.slot == "s2" and not args.script:
+        parts = [("s2", written)]
 
     videos = []
     for slot, reel in parts:
