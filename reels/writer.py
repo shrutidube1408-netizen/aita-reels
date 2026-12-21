@@ -115,11 +115,14 @@ def _write_with_github_models(candidates: list[Story]) -> Reel:
                       "max_tokens": 3000},
                 timeout=120,
             )
-            if r.status_code >= 400:
-                last_error = f"{model}: HTTP {r.status_code} {r.text[:300]}"
+            try:
+                if r.status_code >= 400:
+                    raise ValueError("bad status")
+                text = r.json()["choices"][0]["message"]["content"]
+            except Exception:
+                last_error = f"{model}: HTTP {r.status_code} {r.headers.get('content-type')} {r.text[:300]!r}"
                 print("[writer]", last_error)
                 break  # try the next model
-            text = r.json()["choices"][0]["message"]["content"]
             try:
                 reel = Reel.model_validate_json(text)
                 print(f"[writer] script written by {model}")
