@@ -5,12 +5,16 @@ Sources are tried in order until one returns posts:
      now approves new API apps case by case)
   2. Reddit's public JSON listing (often blocked from cloud IPs, but free)
   3. Arctic Shift, a public Reddit archive API (no key needed)
+  4. PullPush, a second archive API, newest posts (no key needed)
+If every source is down, stories saved by the last good fetch (state/story_cache.json)
+are used, so a reel still goes out.
 """
 from __future__ import annotations
 
+import json
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import requests
 
@@ -152,8 +156,8 @@ def _pullpush() -> list[Story]:
     now = int(time.time())
     r = s.get(
         "https://api.pullpush.io/reddit/search/submission/",
-        params={"subreddit": config.SUBREDDIT, "after": now - 12 * 86400, "before": now - 2 * 86400,
-                "size": 100, "sort": "desc", "sort_type": "score"},
+        params={"subreddit": config.SUBREDDIT, "before": now - 6 * 3600, "size": 100,
+                "sort": "desc", "sort_type": "created_utc"},
         timeout=60,
     )
     r.raise_for_status()
@@ -173,7 +177,10 @@ def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
             print(f"[fetch] {len(stories)} posts from {source.__name__}")
             break
     if not stories:
-        raise RuntimeError("No stories from any source: " + "; ".join(errors))
+        stories = _load_cache()
+        if not stories:
+            raise RuntimeError("No stories from any source: " + "; ".join(errors))
+        print(f"[fetch] every source failed, using {len(stories)} cached stories: " + "; ".join(errors)[:300])
 
     seen, good = set(), []
     for st in stories:
@@ -191,4 +198,20 @@ def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
         good.append(st)
 
     good.sort(key=lambda s: (s.score + 2 * s.comments) * (1 + s.relationship_score() / 10), reverse=True)
+    _save_cache(good[:60])
     return good[:limit]
+
+
+CACHE_FILE = config.ROOT / "state" / "story_cache.json"
+
+
+def _save_cache(stories: list[Story]) -> None:
+    if len(stories) >= 10:  # only replace the cache with a healthy batch
+        CACHE_FILE.write_text(json.dumps([asdict(s) for s in stories], indent=1))
+
+
+def _load_cache() -> list[Story]:
+    try:
+        return [Story(**d) for d in json.loads(CACHE_FILE.read_text())]
+    except Exception:
+        return []

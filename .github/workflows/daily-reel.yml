@@ -84,5 +84,5 @@ jobs:
         run: |
           git config user.name "aita-reels-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add state/posted.json
+          git add state/posted.json state/story_cache.json 2>/dev/null || git add state/posted.json
           git diff --cached --quiet || (git commit -m "Log posted reel" && git pull --rebase && git push)
