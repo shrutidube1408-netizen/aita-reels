@@ -113,26 +113,34 @@ def _arctic_shift() -> list[Story]:
     # because the API returns at most 100 posts a call and we post 3 reels a day.
     now = int(time.time())
     stories: list[Story] = []
+    errors = []
     for after_d, before_d in ((5, 2), (8, 5), (12, 8)):
-        try:
-            r = s.get(
-                "https://arctic-shift.photon-reddit.com/api/posts/search",
-                params={
-                    "subreddit": config.SUBREDDIT,
-                    "after": now - after_d * 86400,
-                    "before": now - before_d * 86400,
-                    "limit": 100,
-                    "sort": "desc",
-                    "fields": "id,title,selftext,score,num_comments,link_flair_text",
-                },
-                timeout=60,
-            )
-            r.raise_for_status()
-            stories += _from_reddit_children(r.json().get("data", []))
-        except Exception as e:
-            if not stories and before_d == 2:
-                raise
-            print(f"[fetch] arctic shift window {after_d}-{before_d}d failed: {e}")
+        # The API sometimes answers 5xx (e.g. 530) for a few minutes: retry with backoff.
+        for attempt in range(4):
+            try:
+                r = s.get(
+                    "https://arctic-shift.photon-reddit.com/api/posts/search",
+                    params={
+                        "subreddit": config.SUBREDDIT,
+                        "after": now - after_d * 86400,
+                        "before": now - before_d * 86400,
+                        "limit": 100,
+                        "sort": "desc",
+                        "fields": "id,title,selftext,score,num_comments,link_flair_text",
+                    },
+                    timeout=60,
+                )
+                r.raise_for_status()
+                stories += _from_reddit_children(r.json().get("data", []))
+                break
+            except Exception as e:
+                print(f"[fetch] arctic shift window {after_d}-{before_d}d, try {attempt + 1}: {e}")
+                if attempt == 3:
+                    errors.append(str(e))
+                else:
+                    time.sleep(30 * 2 ** attempt)
+    if not stories and errors:
+        raise RuntimeError(errors[-1])
     return stories
 
 
