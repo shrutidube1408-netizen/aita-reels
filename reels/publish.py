@@ -101,3 +101,37 @@ def youtube(video_path: str, title: str, description: str, tags: list[str]) -> s
         _, resp = req.next_chunk()
     print(f"[youtube] uploaded https://youtube.com/shorts/{resp['id']}")
     return resp["id"]
+
+
+# ------------------------------------------------------------------ GitHub release
+def github_release(video_path: str, meta: dict, tag: str) -> str:
+    """Attach the day's video + post text to a release, so it has a public URL
+    (the repo is public) that Instagram (via Windsor.ai) can fetch."""
+    import json
+
+    repo, token = config.env("GITHUB_REPOSITORY"), config.env("GITHUB_TOKEN")
+    if not (repo and token):
+        raise RuntimeError("GITHUB_REPOSITORY / GITHUB_TOKEN not set")
+    api = f"https://api.github.com/repos/{repo}"
+    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    old = requests.get(f"{api}/releases/tags/{tag}", headers=h, timeout=30)
+    if old.status_code == 200:  # re-run on the same day: replace it
+        requests.delete(f"{api}/releases/{old.json()['id']}", headers=h, timeout=30)
+        requests.delete(f"{api}/git/refs/tags/{tag}", headers=h, timeout=30)
+    r = requests.post(f"{api}/releases", headers=h, timeout=30, json={
+        "tag_name": tag, "name": meta.get("youtube_title", tag),
+        "body": meta.get("caption", ""), "make_latest": "true",
+    })
+    r.raise_for_status()
+    upload = r.json()["upload_url"].split("{")[0]
+    name = "reel.mp4"
+    with open(video_path, "rb") as fh:
+        a = requests.post(upload, params={"name": name}, data=fh, timeout=300,
+                          headers={**h, "Content-Type": "video/mp4"})
+    a.raise_for_status()
+    meta = {**meta, "video_url": f"https://github.com/{repo}/releases/download/{tag}/{name}"}
+    m = requests.post(upload, params={"name": "post.json"}, data=json.dumps(meta, indent=2).encode(),
+                      timeout=60, headers={**h, "Content-Type": "application/json"})
+    m.raise_for_status()
+    print(f"[release] {meta['video_url']}")
+    return meta["video_url"]

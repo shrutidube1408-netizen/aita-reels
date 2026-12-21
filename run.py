@@ -52,7 +52,7 @@ def main() -> int:
 
     state = load_state()
     today = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date().isoformat()
-    if not args.no_post and any(e.get("date") == today and e.get("instagram") and e.get("youtube") for e in state):
+    if not args.no_post and any(e.get("date") == today and e.get("youtube") for e in state):
         print("[run] already posted today")
         return 0
 
@@ -79,24 +79,32 @@ def main() -> int:
     if args.no_post:
         return 0
 
-    if not args.now:
-        wait_until_post_time()
-
     tags = " ".join("#" + h.lstrip("#") for h in reel.hashtags)
     credit = "Story inspired by a post on r/AmItheAsshole. Names changed. AI voice."
     caption = f"{reel.caption}\n\n{credit}\n\n{tags}"
+
+    # Public copy of the video + post text, picked up by the Instagram (Windsor.ai) poster.
+    if config.env("PUBLISH_RELEASE") == "1":
+        publish.github_release(mp4, {
+            "date": today, "reddit_id": story_id, "caption": caption,
+            "youtube_title": reel.youtube_title, "hashtags": reel.hashtags,
+            "thumb_offset_ms": 900,
+        }, tag=f"reel-{today}")
+
+    if not args.now:
+        wait_until_post_time()
 
     entry = next((e for e in state if e.get("date") == today and e.get("reddit_id") == story_id), None)
     if entry is None:
         entry = {"date": today, "reddit_id": story_id, "url": story_url, "title": reel.youtube_title}
         state.append(entry)
     failed = []
-    if args.only in (None, "instagram") and not entry.get("instagram"):
+    if args.only in (None, "instagram") and not entry.get("instagram") and config.IG_ACCESS_TOKEN:
         try:
             entry["instagram"] = publish.instagram(mp4, caption)
         except Exception as e:
             failed.append(f"instagram: {e}")
-    if args.only in (None, "youtube") and not entry.get("youtube"):
+    if args.only in (None, "youtube") and not entry.get("youtube") and config.YT_REFRESH_TOKEN:
         try:
             entry["youtube"] = publish.youtube(mp4, reel.youtube_title, caption, reel.hashtags)
         except Exception as e:
