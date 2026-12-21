@@ -1,4 +1,10 @@
-# AITA relationship reels, daily
+# AITA relationship reels, 3 a day
+
+**Schedule (New York time):** 12:18 PM a standalone story; 5:48 PM Part 1 of a two-part
+story (ends on a cliffhanger, "Part 2 tonight"); 8:48 PM Part 2 (recap, reveal, verdict
+question). The workflow renders s1 at 10:40 AM and the s2+s3 pair at 3:40 PM, publishing
+releases `reel-YYYY-MM-DD-s1|s2|s3`; a Claude scheduled task posts each to Instagram and
+adds the first (pin-worthy) comment. YouTube uploads go up private right away.
 
 Every day this repo, on GitHub Actions (free):
 
