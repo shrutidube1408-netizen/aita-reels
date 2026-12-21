@@ -158,7 +158,7 @@ def _pullpush() -> list[Story]:
         "https://api.pullpush.io/reddit/search/submission/",
         params={"subreddit": config.SUBREDDIT, "before": now - 6 * 3600, "size": 100,
                 "sort": "desc", "sort_type": "created_utc"},
-        timeout=60,
+        timeout=90,
     )
     r.raise_for_status()
     data = r.json().get("data", [])
@@ -197,14 +197,23 @@ def _reddit_rss() -> list[Story]:
 def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
     stories: list[Story] = []
     errors = []
-    for source in (_reddit_oauth, _reddit_public, _arctic_shift, _pullpush, _reddit_rss):
-        try:
-            stories = source()
-        except Exception as e:  # try the next source
-            errors.append(f"{source.__name__}: {e}")
-            continue
-        if stories:
-            print(f"[fetch] {len(stories)} posts from {source.__name__}")
+    # The archive APIs sometimes go down for a while: try every source, and if all
+    # fail, wait and go round again (about 25 minutes in total) before giving up.
+    for round_ in range(4):
+        if round_:
+            print(f"[fetch] every source failed, waiting {5 * round_} min before round {round_ + 1}")
+            time.sleep(300 * round_)
+            errors = []
+        for source in (_reddit_oauth, _reddit_public, _arctic_shift, _pullpush, _reddit_rss):
+            try:
+                stories = source()
+            except Exception as e:  # try the next source
+                errors.append(f"{source.__name__}: {e}")
+                continue
+            if stories:
+                print(f"[fetch] {len(stories)} posts from {source.__name__}")
+                break
+        if stories or _load_cache():
             break
     if not stories:
         stories = _load_cache()
