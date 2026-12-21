@@ -27,8 +27,11 @@ class Character(BaseModel):
 
 
 class Beat(BaseModel):
-    narration: str = Field(description="One spoken sentence, 5-16 words, first person")
-    caption: str = Field(description="1-3 punchy words shown huge on screen, e.g. 'HIS MOM?!'")
+    narration: str = Field(description="1-2 very short spoken sentences, 4-14 words total, third person "
+                                       "(he/she/they), e.g. 'He came home from a work trip. His car was gone.'")
+    emphasis: list[str] = Field(default_factory=list, description="1-2 words from this beat's narration to "
+                                "show in red, the most dramatic ones, e.g. ['gone']")
+    caption: str = Field(default="", description="1-3 punchy words summing up the beat, e.g. 'NOT STOLEN.'")
     left_mood: Mood
     right_mood: Mood
     left_pose: Pose
@@ -36,14 +39,23 @@ class Beat(BaseModel):
     bubble_speaker: Literal["left", "right", "none"]
     bubble_text: str = Field(description="What that character says, max 4 words, '' if none")
     prop: Prop = Field(description="Object shown between the characters in this beat")
+    tag_text: str = Field(default="", description="Tiny label next to the prop, max 12 chars, e.g. '1967', "
+                          "'3 MONTHS', 'SCRAP', '$4,000', '' for none")
+    tag_style: Literal["red", "white"] = Field(default="red", description="red = a key number/fact, white = a sign or name")
 
 
 class Reel(BaseModel):
     chosen_id: str = Field(description="id of the story you picked")
-    narrator_gender: Literal["female", "male"]
-    left: Character = Field(description="The narrator (OP)")
+    narrator_gender: Literal["female", "male"] = Field(description="Gender of the main person (OP)")
+    left: Character = Field(description="The main person (OP), always on the left")
     right: Character = Field(description="The partner/other person in the conflict")
     hook: str = Field(description="On-screen title for the first seconds, max 6 words, a curiosity gap")
+    cover_top: str = Field(default="", description="Cover headline line 1, black, max 14 chars, e.g. 'THE LOCK'")
+    cover_bottom: str = Field(default="", description="Cover headline line 2, red, max 12 chars, ends with "
+                              "a period, e.g. 'STAYS.' Together they read like a verdict-bait headline: "
+                              "'SHE SCRAPPED / HIS CAR.', 'NOBODY / NOTICED.'")
+    verdict_question: str = Field(default="", description="End card question about the main person, "
+                                  "max 16 chars, e.g. 'WAS HE WRONG?' or 'WAS SHE WRONG?'")
     beats: list[Beat] = Field(description="5 to 8 beats")
     youtube_title: str = Field(description="Under 60 chars, curiosity-driven, searchable words, no hashtags")
     caption: str = Field(description="Caption: line 1 is a searchable keyword hook, then 1-2 short lines, "
@@ -73,23 +85,28 @@ Rules:
   clear "who's wrong?" question, and a twist or a
   line people will argue about in the comments. Skip stories about minors' sexuality,
   abuse, self-harm, or anything graphic.
-- Retell it in your own words in first person as the original poster. Never copy
-  sentences from the post. Change every name and drop identifying details.
-- The total narration across all beats must be 55-72 words. It is read fast, so use
-  short, spoken sentences. Beat 1 is a hook that makes people stop scrolling.
-  The last beat ends on the question, e.g. "So... am I wrong?" Do not reveal the
-  verdict. Do not say "asshole"; say "wrong" or "the jerk".
+- Retell it in your own words in THIRD PERSON, like a narrator ("He came home from a
+  work trip. His car was gone. Not stolen. Thrown away."). Never copy sentences from
+  the post. Change every name and drop identifying details.
+- Style: very short declarative sentences, often 2-5 words, with deadpan punch lines
+  ("Nobody noticed." "She never knew."). Concrete details (numbers, objects, times)
+  beat adjectives.
+- The total narration across all beats must be 55-72 words. Beat 1 is a hook that
+  makes people stop scrolling. The last beat ends on the question, e.g. "Was he
+  wrong?" Do not reveal the verdict. Do not say "asshole"; say "wrong".
 - Visual direction: the narrator is always on the LEFT, the other person on the RIGHT.
   Moods and poses should change between beats to match the drama. Use a prop when an
-  object matters to the story. Captions are the 1-3 most dramatic words of the beat.
+  object matters to the story, and a tag_text for the key number or sign (e.g. "1967",
+  "3 MONTHS", "SCRAP"). Speech bubbles only for short, sharp lines ("TAKE IT OFF.").
 - Keep everything brand-safe for Instagram and YouTube: no slurs, no explicit content.
 
 Growth rules (these decide whether the reel is pushed to new viewers):
 - The first 2 seconds decide everything. Beat 1 drops the viewer into the conflict with
   the most shocking fact, never a slow setup ("So, my boyfriend and I..." is banned).
-  Good openings: "My fiance invited his ex to our wedding. As my bridesmaid." /
-  "I found out why my husband's family hates me. It was in the group chat."
+  Good openings: "Her fiance invited his ex to the wedding. As a bridesmaid." /
+  "Every morning he kissed his wife and left for work. He didn't have a job."
   The hook title is a curiosity gap that the story answers, e.g. "HE KEPT HER RING?!"
+  cover_top + cover_bottom are the thumbnail headline (2-4 words total).
 - Every beat must add new information or escalate. No filler, no moral lessons.
 - Pick stories where commenters will split roughly 50/50, or where there is a twist.
 - Caption line 1 reads like a search: who + what, e.g. "Boyfriend proposed with his ex's
@@ -111,7 +128,7 @@ each part 55-72 words of narration):
   outro_sub "FOLLOW SO YOU DON'T MISS IT". Its caption says Part 2 is out tonight and asks
   people to guess what happened next in the comments. youtube_title starts "Part 1:".
   first_comment asks them to guess what happens next.
-- part2: part_label "PART 2". Beat 1 recaps part 1 in one sentence ("Last time: ...").
+- part2: part_label "PART 2". Beat 1 recaps part 1 in one sentence ("Last time, ...").
   Then the reveal, what happened after (use the post's edits or updates if any), and it
   ends on the verdict question. Same characters as part1 (same labels, hair, shirts).
   Its caption mentions Part 1 is the previous reel. youtube_title starts "Part 2:".

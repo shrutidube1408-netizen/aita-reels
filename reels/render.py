@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 import subprocess
 from pathlib import Path
 
@@ -15,25 +16,44 @@ from .tts import OUTRO, BeatTiming
 from .writer import Reel
 
 PAPER = (239, 228, 208)
-GROUND_Y = 1330
-LEFT_X, RIGHT_X = 265, 815
+GROUND_Y = 1180
+LEFT_X, RIGHT_X = 300, 780
+CAPTION_Y = 1340
+MUTED = (110, 102, 94)
 
 
 def _paper() -> Image.Image:
     rng = np.random.default_rng(7)
     base = np.empty((HEIGHT, WIDTH, 3), dtype=np.int16)
     base[:] = PAPER
-    noise = rng.integers(-7, 8, size=(HEIGHT // 4, WIDTH // 4, 1), dtype=np.int16)
+    noise = rng.integers(-6, 7, size=(HEIGHT // 4, WIDTH // 4, 1), dtype=np.int16)
     noise = np.repeat(np.repeat(noise, 4, axis=0), 4, axis=1)
     fine = rng.integers(-4, 5, size=(HEIGHT, WIDTH, 1), dtype=np.int16)
     img = np.clip(base + noise + fine, 0, 255).astype(np.uint8)
     bg = Image.fromarray(img, "RGB")
     d = ImageDraw.Draw(bg)
-    d.line([(70, GROUND_Y), (WIDTH - 70, GROUND_Y)], fill=art.INK[:3], width=5)
-    f = art.font("Nunito.ttf", 34)
-    d.text((70, 120), "r/AmItheAsshole story", font=f, fill=(90, 84, 78))
-    d.text((WIDTH - 70, 120), "AI voice", font=f, fill=(90, 84, 78), anchor="ra")
+    d.line([(90, GROUND_Y), (WIDTH - 90, GROUND_Y)], fill=art.INK[:3], width=4)
+    f = art.font("Nunito.ttf", 30)
+    d.text((90, 150), "r/AmItheAsshole story", font=f, fill=MUTED)
+    d.text((WIDTH - 90, 150), "AI voice", font=f, fill=MUTED, anchor="ra")
     return bg
+
+
+def _caption_chunks(words, max_words=3):
+    """Group spoken words into 1-3 word on-screen phrases, breaking at punctuation."""
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= max_words or re.search(r"[.,!?;:…]$", w.text):
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _clean(word: str) -> str:
+    return re.sub(r"[^a-z0-9']", "", word.lower())
 
 
 def _text_fit(text: str, max_w: int, size: int, name="Anton-Regular.ttf"):
@@ -67,15 +87,20 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
     duration = voice_len + OUTRO
     nframes = int(math.ceil(duration * FPS))
     bg = _paper().convert("RGBA")
-    tags = (art.name_tag(reel.left.label), art.name_tag(reel.right.label))
+    beat_tags = [art.tag(b.tag_text, b.tag_style) if b.tag_text.strip() else None for b in reel.beats]
     bubbles = [
         art.bubble(b.bubble_text, "left" if b.bubble_speaker == "left" else "right")
         if b.bubble_speaker != "none" and b.bubble_text.strip() else None
         for b in reel.beats
     ]
-    sub_chunks = [(_chunks(t.words)) for t in timings]
-    hook_font = _text_fit(reel.hook.upper(), 940, 120)
-    sub_font = art.font("Nunito.ttf", 58)
+    chunks = [_caption_chunks(t.words) for t in timings]
+    emph = [{_clean(w) for e in b.emphasis for w in e.split()} for b in reel.beats]
+    top, bottom = reel.cover_top.strip().upper(), reel.cover_bottom.strip().upper()
+    if not (top or bottom):
+        hw = reel.hook.upper().split()
+        top, bottom = " ".join(hw[: (len(hw) + 1) // 2]), " ".join(hw[(len(hw) + 1) // 2:])
+    head_f = min(_text_fit(top, 960, 190).size, _text_fit(bottom, 960, 190).size)
+    head_font = art.font("Anton-Regular.ttf", head_f)
     rng = random.Random(1)
     part_badge = None
     if reel.part_label.strip():
@@ -134,84 +159,95 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
             jx = 0
             if mood in ("angry", "shocked") and since < 0.35:
                 jx = rng.randint(-6, 6)
-            hop = int(-18 * math.sin(math.pi * min(1, since / 0.22))) if since < 0.22 else 0
-            y = GROUND_Y - spr.height + 22 + art.bob(t, phase) // 2 + hop
-            frame.alpha_composite(spr, (x - spr.width // 2 + (14 if side == 0 else -14) + jx, y))
+            hop = int(-12 * math.sin(math.pi * min(1, since / 0.22))) if since < 0.22 else 0
+            y = GROUND_Y - spr.height + int(22 * art.CHAR_SCALE) + art.bob(t, phase, 3) + hop
+            frame.alpha_composite(spr, (x - spr.width // 2 + jx, y))
             head_top[side] = y + int(art.HEAD_TOP * art.CHAR_SCALE)
-            tag = tags[side]
-            frame.alpha_composite(tag, (x - tag.width // 2, GROUND_Y + 28))
 
         # prop between them
         pr = art.prop(beat.prop)
         if pr is not None:
             sc = art.ease_out_back(since / 0.25)
-            _paste_scaled(frame, pr, (WIDTH // 2, 1090 + art.bob(t, 0.7, 8)), sc * 0.8)
+            _paste_scaled(frame, pr, (WIDTH // 2, GROUND_Y - 150 + art.bob(t, 0.7, 5)), sc * 0.75)
+        tg = beat_tags[bi]
+        if tg is not None:
+            _paste_scaled(frame, tg, (WIDTH // 2, GROUND_Y - (330 if pr is not None else 160)),
+                          art.ease_out_back((since - 0.12) / 0.22))
 
         # speech bubble above the speaker
         bub = bubbles[bi]
-        if bub is not None:
+        if bub is not None and not (bi == 0 and since < 1.2):  # headline owns the top at first
             left = beat.bubble_speaker == "left"
-            sx = LEFT_X + 40 + bub.width // 2 - 60 if left else RIGHT_X - 40 - bub.width // 2 + 60
+            sx = LEFT_X - 50 + bub.width // 2 if left else RIGHT_X + 50 - bub.width // 2
             sx = min(max(sx, bub.width // 2 + 30), WIDTH - bub.width // 2 - 30)
             sy = head_top[0 if left else 1] - 20 - bub.height // 2
             _paste_scaled(frame, bub, (sx, sy), art.ease_out_back((since - 0.05) / 0.2))
 
         d = ImageDraw.Draw(frame)
-        # hook title for the first beat, then the beat's big caption
+        # cover headline while the hook plays (also the thumbnail frame)
         if bi == 0 and t < bt.end:
-            txt, f = reel.hook.upper(), hook_font
-        else:
-            txt = beat.caption.upper()
-            f = _text_fit(txt, 960, 150)
-        punch = 1 + 0.35 * max(0.0, 1 - since / 0.14)
-        if punch > 1.01:
-            f = art.font(f.path.split("/")[-1], int(f.size * punch))
-        d.text((WIDTH // 2, 330), txt, font=f, fill=art.INK[:3], anchor="mm",
-               stroke_width=0)
+            k = art.ease_out_back(t / 0.25)
+            if k > 0.05:
+                hf = art.font("Anton-Regular.ttf", max(10, int(head_f * min(1.0, k))))
+                d.text((WIDTH // 2, 330), top, font=hf, fill=art.INK[:3], anchor="mm")
+                d.text((WIDTH // 2, 330 + int(head_f * 0.98)), bottom, font=hf, fill=art.RED[:3], anchor="mm")
 
-        # word-by-word subtitles
-        chunk, active = None, None
-        for ch_words in sub_chunks[bi]:
-            if ch_words[0].start <= t < ch_words[-1].end + 0.05:
-                chunk = ch_words
-                for w in ch_words:
-                    if w.start <= t:
-                        active = w
-        if chunk and t < timings[-1].end:
-            words = [w.text for w in chunk]
-            space = sub_font.getlength(" ")
-            widths = [sub_font.getlength(w) for w in words]
-            total = sum(widths) + space * (len(words) - 1)
-            x0 = WIDTH / 2 - total / 2
-            d.rounded_rectangle((x0 - 30, 1450, x0 + total + 30, 1550), 26, fill=(43, 40, 38))
-            x = x0
-            for w, wd, wobj in zip(words, widths, chunk):
-                col = (255, 214, 90) if wobj is active else (255, 255, 255)
-                d.text((x, 1500), w, font=sub_font, fill=col, anchor="lm")
-                x += wd + space
+        # kinetic caption under the ground line: the words being spoken, key words in red
+        if t < timings[-1].end + 0.05:
+            cur = None
+            for ci, chunk in enumerate(chunks[bi]):
+                if chunk[0].start <= t:
+                    cur = (ci, chunk)
+            if cur is not None:
+                ci, chunk = cur
+                words = [w.text.upper() for w in chunk]
+                cf = _text_fit(" ".join(words), 980, 104, "ArchivoBlack-Regular.ttf")
+                pop = 1 + 0.18 * max(0.0, 1 - (t - chunk[0].start) / 0.1)
+                if pop > 1.01:
+                    cf = art.font("ArchivoBlack-Regular.ttf", int(cf.size * pop))
+                space = cf.getlength(" ")
+                widths = [cf.getlength(w) for w in words]
+                x = WIDTH / 2 - (sum(widths) + space * (len(words) - 1)) / 2
+                for w, wd, wobj in zip(words, widths, chunk):
+                    col = art.RED[:3] if _clean(wobj.text) in emph[bi] else art.INK[:3]
+                    d.text((x, CAPTION_Y), w, font=cf, fill=col, anchor="lm")
+                    x += wd + space
 
         # series badge, e.g. PART 1
         if part_badge is not None:
             frame.alpha_composite(part_badge, (WIDTH // 2 - part_badge.width // 2, 180))
             d = ImageDraw.Draw(frame)
 
-        # progress bar
-        d.rectangle((0, HEIGHT - 14, int(WIDTH * min(1, t / duration)), HEIGHT), fill=art.RED[:3])
 
-        # outro card
+        # end card
         if t >= voice_len:
             k = min(1, (t - voice_len) / 0.2)
-            overlay = Image.new("RGBA", (WIDTH, HEIGHT), (239, 228, 208, int(215 * k)))
-            frame.alpha_composite(overlay)
+            frame.alpha_composite(Image.new("RGBA", (WIDTH, HEIGHT), PAPER + (int(240 * k),)))
             d = ImageDraw.Draw(frame)
-            s = art.ease_out_back(k)
-            f1 = art.font("Anton-Regular.ttf", max(10, int(200 * s)))
-            f1 = _text_fit(reel.outro_title, 960, max(10, int(200 * s)))
-            d.text((WIDTH // 2, 820), reel.outro_title, font=f1, fill=art.RED[:3], anchor="mm")
-            f2 = _text_fit(reel.outro_sub.upper(), 960, max(10, int(58 * s)), "ArchivoBlack-Regular.ttf")
-            d.text((WIDTH // 2, 1010), reel.outro_sub.upper(), font=f2, fill=art.INK[:3], anchor="mm")
-            d.text((WIDTH // 2, 1090), "new stories every day", font=art.font("Nunito.ttf", 44),
-                   fill=(90, 84, 78), anchor="mm")
+            s_ = art.ease_out_back(k)
+            if reel.part_label.strip().upper() == "PART 1":
+                f1 = _text_fit(reel.outro_title.upper(), 960, max(10, int(170 * s_)))
+                d.text((WIDTH // 2, 820), reel.outro_title.upper(), font=f1, fill=art.RED[:3], anchor="mm")
+                f2 = _text_fit(reel.outro_sub.upper(), 960, max(10, int(56 * s_)), "ArchivoBlack-Regular.ttf")
+                d.text((WIDTH // 2, 1000), reel.outro_sub.upper(), font=f2, fill=art.INK[:3], anchor="mm")
+            else:
+                q = (reel.verdict_question.strip() or
+                     ("WAS SHE WRONG?" if reel.narrator_gender == "female" else "WAS HE WRONG?")).upper()
+                d.text((WIDTH // 2, 640), "?", font=art.font("Anton-Regular.ttf", max(10, int(260 * s_))),
+                       fill=art.RED[:3], anchor="mm")
+                fq = _text_fit(q, 960, max(10, int(110 * s_)), "ArchivoBlack-Regular.ttf")
+                d.text((WIDTH // 2, 860), q, font=fq, fill=art.INK[:3], anchor="mm")
+                bw, bh, gap = int(330 * s_), int(130 * s_), 40
+                fb = art.font("ArchivoBlack-Regular.ttf", max(10, int(64 * s_)))
+                for i, (lbl, fill, col) in enumerate((("NTA", (255, 255, 255), art.INK[:3]),
+                                                      ("YTA", art.RED[:3], (255, 255, 255)))):
+                    x0 = WIDTH // 2 - bw - gap // 2 if i == 0 else WIDTH // 2 + gap // 2
+                    d.rounded_rectangle((x0, 990, x0 + bw, 990 + bh), 18, fill=fill, outline=art.INK[:3], width=5)
+                    d.text((x0 + bw // 2, 990 + bh // 2), lbl, font=fb, fill=col, anchor="mm")
+                d.text((WIDTH // 2, 1210), "COMMENT YOUR VERDICT", font=art.font("Nunito.ttf", 44),
+                       fill=MUTED, anchor="mm")
+                d.line([(WIDTH // 2, 1255), (WIDTH // 2, 1330)], fill=art.INK[:3], width=6)
+                d.line([(WIDTH // 2 - 26, 1302), (WIDTH // 2, 1332), (WIDTH // 2 + 26, 1302)], fill=art.INK[:3], width=6)
 
         proc.stdin.write(frame.convert("RGB").tobytes())
 

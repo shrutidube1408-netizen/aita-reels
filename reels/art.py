@@ -50,7 +50,7 @@ class _Pen:
         self.k = k * SS
         self.img = Image.new("RGBA", (round(w * self.k), round(h * self.k)), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.img)
-        self.ow = round(5 * self.k)
+        self.ow = max(2, round(5 * self.k * (0.8 if k > 1 else 1.0)))
 
     def s(self, *v):
         return [x * self.k for x in v]
@@ -90,7 +90,7 @@ def _arm(p: _Pen, shoulder, hand, sleeve):
 
 # ---------------------------------------------------------------- characters
 CHAR_W, CHAR_H = 420, 640
-CHAR_SCALE = 1.3
+CHAR_SCALE = 0.82
 HEAD_TOP = 106  # y of the top of the hair, in unscaled sprite units
 
 
@@ -294,6 +294,22 @@ def bubble(text: str, tail: str) -> Image.Image:
     p.d.rectangle(p.s(tx - 15, bh - 2, tx + 15, bh + 9), fill=(255, 255, 255, 255))  # hide seam
     for i, line in enumerate(lines):
         p.text((10 + bw / 2, 10 + 23 + 28 + i * 56), line, f)
+    return _down(p.img)
+
+
+def tag(text: str, style: str = "red", size: int = 46) -> Image.Image:
+    """Label box like the reference account's: red box with white text, or white box with ink outline."""
+    f = font("Anton-Regular.ttf", size)
+    label = text.upper()
+    w = int(f.getlength(label)) + 44
+    h = int(size * 1.45)
+    p = _Pen(w + 10, h + 10)
+    if style == "red":
+        p.rrect(5, 5, w + 5, h + 5, 10, RED)
+        p.text((5 + w / 2, 5 + h / 2 + 2), label, f, (255, 255, 255, 255))
+    else:
+        p.rrect(5, 5, w + 5, h + 5, 10, (255, 255, 255, 255))
+        p.text((5 + w / 2, 5 + h / 2 + 2), label, f)
     return _down(p.img)
 
 
