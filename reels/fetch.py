@@ -23,7 +23,12 @@ from . import config
 RELATIONSHIP_WORDS = re.compile(
     r"\b(boyfriend|girlfriend|bf|gf|husband|wife|partner|fianc[eé]e?|spouse|ex|"
     r"dating|date|wedding|marriage|married|engaged|proposal|propose[d]?|anniversary|"
-    r"in-laws?|mother-in-law|situationship|cheat(ed|ing)?|divorce)\b",
+    r"in-laws?|mother-in-law|situationship|cheat(ed|ing)?|divorce|"
+    r"mom|mother|dad|father|parents?|sister|brother|siblings?|daughter|son|"
+    r"step-?(mom|mother|dad|father|daughter|son|sister|brother|kids?)|"
+    r"grandma|grandmother|grandpa|grandfather|aunt|uncle|cousin|twins?|"
+    r"mil|fil|sil|bil|inheritance|funeral|baby shower|gender reveal|"
+    r"christmas|thanksgiving|family)\b",
     re.I,
 )
 ROMANTIC_TITLE = re.compile(
@@ -46,6 +51,17 @@ class Story:
             len(RELATIONSHIP_WORDS.findall(self.body)), 10
         )
         return score + 6 * len(ROMANTIC_TITLE.findall(self.title))
+
+
+# Verdict flairs that mean the comments did not simply side with the poster.
+DIVISIVE_FLAIRS = re.compile(r"asshole|everyone sucks|no a-?holes", re.I)
+
+
+def _drama_rank(s: "Story") -> float:
+    """Popular, on-theme and, above all, argued-over: lots of comments for its score."""
+    controversy = min(s.comments / max(s.score, 1), 1.5)
+    flair = 1.3 if s.flair and DIVISIVE_FLAIRS.search(s.flair) and "not the" not in s.flair.lower() else 1.0
+    return (s.score + 3 * s.comments) * (1 + s.relationship_score() / 10) * (1 + controversy) * flair
 
 
 def _session() -> requests.Session:
@@ -236,7 +252,7 @@ def fetch_candidates(exclude_ids: set[str], limit: int = 12) -> list[Story]:
             continue
         good.append(st)
 
-    good.sort(key=lambda s: (s.score + 2 * s.comments) * (1 + s.relationship_score() / 10), reverse=True)
+    good.sort(key=_drama_rank, reverse=True)
     _save_cache(good[:60])
     return good[:limit]
 
