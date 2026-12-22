@@ -2,7 +2,7 @@
 
 **Schedule (New York time):** 12:48 PM a standalone story; 5:48 PM Part 1 of a two-part
 story (ends on a cliffhanger, "Part 2 tonight"); 8:48 PM Part 2 (recap, reveal, verdict
-question). The workflow makes all three just after midnight (backup runs 4 h and 8 h later, since GitHub can start scheduled jobs hours late), publishing
+question). The workflow makes all three the afternoon before (12:17 PM, backups 6:17 PM, 12:17 AM, 6:17 AM, since GitHub can start scheduled jobs 7+ hours late), publishing
 releases `reel-YYYY-MM-DD-s1|s2|s3`; a Claude scheduled task posts each to Instagram and
 adds the first (pin-worthy) comment. YouTube uploads go up private right away.
 

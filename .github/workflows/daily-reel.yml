@@ -3,13 +3,14 @@ name: Daily AITA reels
 on:
   schedule:
     # Three reels a day, posted to Instagram by a Claude scheduled task (Windsor.ai) at
-    # 12:48 PM, 5:48 PM and 8:48 PM New York. GitHub sometimes starts scheduled jobs hours
-    # late, so ALL of the day's reels (s1 + the s2/s3 two-part story) are made right after
-    # midnight New York time, with two backup runs that do nothing if the day is done.
-    # Cron is UTC: 05:17 UTC = 12:17 AM New York (EST); backups 4 h and 8 h later.
-    - cron: "17 5 * * *"
-    - cron: "17 9 * * *"
-    - cron: "17 13 * * *"
+    # 12:48 PM, 5:48 PM and 8:48 PM New York. GitHub has started these scheduled jobs up
+    # to 7.5 hours late, so the next day's reels are made the afternoon BEFORE, with
+    # same-day backup runs that do nothing if the day is already made.
+    # Cron is UTC (New York = UTC-5 in winter).
+    - cron: "17 17 * * *"   # 12:17 PM NY: make TOMORROW's s1 + s2/s3
+    - cron: "17 23 * * *"   # 6:17 PM NY: backup for tomorrow
+    - cron: "17 5 * * *"    # 12:17 AM NY: backup for today
+    - cron: "17 11 * * *"   # 6:17 AM NY: backup for today
   workflow_dispatch:
     inputs:
       slot:
@@ -78,7 +79,10 @@ jobs:
             SLOT="${{ inputs.slot }}"
             if [ "${{ inputs.mode }}" = "full" ]; then python run.py --slot "$SLOT" --now; else python run.py --slot "$SLOT" --no-post; fi
           else
-            python run.py --slot all
+            case "${{ github.event.schedule }}" in
+              "17 17 * * *"|"17 23 * * *") python run.py --slot all --day tomorrow ;;
+              *) python run.py --slot all ;;
+            esac
           fi
       - name: Save the video
         if: always()

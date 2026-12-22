@@ -82,6 +82,8 @@ def main() -> int:
     ap.add_argument("--no-post", action="store_true", help="render only")
     ap.add_argument("--script", help="render a saved script JSON instead of fetching a story")
     ap.add_argument("--only", choices=["instagram", "youtube"], help="publish to one platform")
+    ap.add_argument("--day", default="today", choices=["today", "tomorrow"],
+                    help="which New York day the reels are for (tomorrow = make them the day before)")
     ap.add_argument("--slot", default="all", choices=["all", "s1", "s2"],
                     help="s1 = one standalone reel; s2 = a two-part series (published as s2 and s3); "
                          "all = both, the default for the early-morning scheduled run")
@@ -140,7 +142,10 @@ def republish(folders: list[str], state: list[dict]) -> int:
 
 def make_slot(slot_name: str, args, state: list[dict]) -> int:
     series = slot_name == "s2"
-    today = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date().isoformat()
+    day = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date()
+    if args.day == "tomorrow":
+        day += timedelta(days=1)
+    today = day.isoformat()
     if not args.no_post and any(e.get("date") == today and e.get("slot") == slot_name for e in state):
         print(f"[run] slot {slot_name} already done today")
         return 0
