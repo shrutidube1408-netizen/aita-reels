@@ -90,7 +90,7 @@ def _arm(p: _Pen, shoulder, hand, sleeve):
 
 # ---------------------------------------------------------------- characters
 CHAR_W, CHAR_H = 420, 640
-CHAR_SCALE = 0.82
+CHAR_SCALE = 1.05  # big enough to read on a phone; 0.82 left the frame mostly empty
 HEAD_TOP = 106  # y of the top of the hair, in unscaled sprite units
 
 

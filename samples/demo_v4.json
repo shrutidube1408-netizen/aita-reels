@@ -1,0 +1,28 @@
+{
+  "chosen_id": "demo-v4",
+  "narrator_gender": "female",
+  "left": {"label": "ME", "gender": "female", "hair": "brown", "shirt": "pink"},
+  "right": {"label": "SISTER", "gender": "female", "hair": "blonde", "shirt": "teal"},
+  "hook": "She skipped her sister's wedding",
+  "cover_top": "SHE SKIPPED",
+  "cover_bottom": "THE WEDDING.",
+  "verdict_question": "WAS SHE WRONG?",
+  "beats": [
+    {"narration": "She skipped her own sister's wedding. On purpose.", "emphasis": ["skipped"], "left_mood": "smug", "right_mood": "shocked", "left_pose": "arms_crossed", "right_pose": "hands_up", "bubble_speaker": "none", "bubble_text": "", "prop": "cake", "tag_text": "NO SHOW", "tag_style": "red"},
+    {"narration": "The sister had one rule for the big day.", "emphasis": ["rule"], "left_mood": "neutral", "right_mood": "smug", "left_pose": "idle", "right_pose": "point", "bubble_speaker": "right", "bubble_text": "One rule.", "prop": "calendar", "tag_text": "RULE #1", "tag_style": "white"},
+    {"narration": "No kids. Not even her nephew. He is six.", "emphasis": ["kids", "six"], "left_mood": "shocked", "right_mood": "smug", "left_pose": "hands_up", "right_pose": "arms_crossed", "bubble_speaker": "right", "bubble_text": "No kids.", "prop": "none", "tag_text": "AGE 6", "tag_style": "red"},
+    {"narration": "Fine. Except he was the ring bearer last year.", "emphasis": ["ring"], "left_mood": "angry", "right_mood": "neutral", "left_pose": "point", "right_pose": "idle", "bubble_speaker": "none", "bubble_text": "", "prop": "ring", "tag_text": "LAST YEAR", "tag_style": "white"},
+    {"narration": "Then the wedding got postponed. Twice.", "emphasis": ["Twice"], "left_mood": "neutral", "right_mood": "sad", "left_pose": "idle", "right_pose": "facepalm", "bubble_speaker": "none", "bubble_text": "", "prop": "calendar", "tag_text": "X2", "tag_style": "red"},
+    {"narration": "And that was the nice part.", "emphasis": ["nice"], "left_mood": "smug", "right_mood": "neutral", "left_pose": "arms_crossed", "right_pose": "idle", "bubble_speaker": "none", "bubble_text": "", "prop": "none", "tag_text": "", "tag_style": "red"},
+    {"narration": "The new date fell on her son's surgery.", "emphasis": ["surgery"], "left_mood": "shocked", "right_mood": "neutral", "left_pose": "hands_up", "right_pose": "idle", "bubble_speaker": "left", "bubble_text": "That's his surgery!", "prop": "calendar", "tag_text": "SURGERY", "tag_style": "red"},
+    {"narration": "She asked to bring him for one hour. Sister said no.", "emphasis": ["no"], "left_mood": "sad", "right_mood": "angry", "left_pose": "idle", "right_pose": "point", "bubble_speaker": "right", "bubble_text": "Rules are rules.", "prop": "none", "tag_text": "1 HOUR", "tag_style": "white"},
+    {"narration": "So she stayed at the hospital. All day.", "emphasis": ["hospital"], "left_mood": "neutral", "right_mood": "shocked", "left_pose": "arms_crossed", "right_pose": "idle", "bubble_speaker": "none", "bubble_text": "", "prop": "house", "tag_text": "ALL DAY", "tag_style": "red"},
+    {"narration": "The empty chair was in every photo.", "emphasis": ["empty"], "left_mood": "neutral", "right_mood": "angry", "left_pose": "idle", "right_pose": "arms_crossed", "bubble_speaker": "none", "bubble_text": "", "prop": "none", "tag_text": "PHOTOS", "tag_style": "white"},
+    {"narration": "Now mom says she ruined the wedding for a kid's hospital stay.", "emphasis": ["ruined"], "left_mood": "sad", "right_mood": "smug", "left_pose": "facepalm", "right_pose": "point", "bubble_speaker": "right", "bubble_text": "You ruined it.", "prop": "broken_heart", "tag_text": "MOM", "tag_style": "white"},
+    {"narration": "Was she wrong to skip her sister's wedding?", "emphasis": ["wrong"], "left_mood": "neutral", "right_mood": "angry", "left_pose": "idle", "right_pose": "arms_crossed", "bubble_speaker": "none", "bubble_text": "", "prop": "question", "tag_text": "", "tag_style": "red"}
+  ],
+  "youtube_title": "She skipped her sister's no-kids wedding",
+  "caption": "Sister banned kids from her wedding, including the nephew in surgery that day.",
+  "hashtags": ["aita", "redditstories", "weddingdrama", "familydrama"],
+  "first_comment": "Team sister or team mom? 👇"
+}
