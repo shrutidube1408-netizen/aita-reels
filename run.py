@@ -85,8 +85,12 @@ def main() -> int:
     ap.add_argument("--slot", default="all", choices=["all", "s1", "s2"],
                     help="s1 = one standalone reel; s2 = a two-part series (published as s2 and s3); "
                          "all = both, the default for the early-morning scheduled run")
+    ap.add_argument("--republish", help="comma-separated fixes/<release tag> folders: replace that "
+                    "release's post.json (and reel.mp4 if the folder has one) and re-upload to YouTube")
     args = ap.parse_args()
     state = load_state()
+    if args.republish:
+        return republish(args.republish.split(","), state)
     codes = []
     for slot in (["s1", "s2"] if args.slot == "all" else [args.slot]):
         try:
@@ -95,6 +99,43 @@ def main() -> int:
             print(f"[error] slot {slot}: {e}", file=sys.stderr)
             codes.append(1)
     return max(codes)
+
+
+def republish(folders: list[str], state: list[dict]) -> int:
+    """Correct an already-made reel: e.g. fix a misleading caption/title or a re-voiced video.
+    The old YouTube upload (private) is left for the owner to ignore or delete."""
+    import requests
+
+    failed = 0
+    for folder in (f.strip().rstrip("/") for f in folders if f.strip()):
+        tag = folder.split("/")[-1]
+        meta = json.loads(open(f"{folder}/post.json").read())
+        mp4 = f"{folder}/reel.mp4"
+        try:
+            open(mp4, "rb").close()
+        except FileNotFoundError:
+            mp4 = str(config.OUT_DIR / f"{tag}.mp4")
+            config.OUT_DIR.mkdir(exist_ok=True)
+            url = f"https://github.com/{config.env('GITHUB_REPOSITORY')}/releases/download/{tag}/reel.mp4"
+            r = requests.get(url, timeout=300)
+            r.raise_for_status()
+            open(mp4, "wb").write(r.content)
+        meta.pop("video_url", None)
+        publish.github_release(mp4, meta, tag=tag)
+        entry = next((e for e in state if e.get("date") == meta.get("date") and e.get("slot") == meta.get("slot")), None)
+        if config.YT_REFRESH_TOKEN:
+            try:
+                yt = publish.youtube(mp4, meta["youtube_title"] + " #shorts", meta["caption"], meta.get("hashtags", []))
+                if entry is not None:
+                    entry.setdefault("youtube_replaced", []).append(entry.get("youtube"))
+                    entry["youtube"] = yt
+                    entry["title"] = meta["youtube_title"]
+                print(f"[republish] {tag}: new YouTube upload {yt}")
+            except Exception as e:
+                print(f"[error] {tag} youtube: {e}", file=sys.stderr)
+                failed = 1
+        save_state(state)
+    return failed
 
 
 def make_slot(slot_name: str, args, state: list[dict]) -> int:
