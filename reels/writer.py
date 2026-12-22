@@ -1,6 +1,7 @@
 """Claude picks the best story and turns it into a <60s (about 40-45s) reel script with scene directions."""
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 import anthropic
@@ -44,6 +45,11 @@ class Beat(BaseModel):
     tag_style: Literal["red", "white"] = Field(default="red", description="red = a key number/fact, white = a sign or name")
 
 
+# Phrases that read as sexual even when the story only means sleeping arrangements.
+INNUENDO = re.compile(r"\b(slept with|sleeps? with|sleeping with|in bed with|hook(ed|s|ing)? up|"
+                      r"sex|sexual|affair with (his|her) (daughter|son|mom|mother|dad|father|sister|brother))\b", re.I)
+
+
 class Reel(BaseModel):
     chosen_id: str = Field(description="id of the story you picked")
     narrator_gender: Literal["female", "male"] = Field(description="Gender of the main person (OP)")
@@ -76,6 +82,13 @@ class Reel(BaseModel):
                              "(add beats or detail so the reel runs over 30 seconds)")
         if words > 190:
             raise ValueError(f"narration is {words} words; cut it to 130-165 words (under 60 seconds)")
+        text = " ".join([self.hook, self.youtube_title, self.caption, self.first_comment]
+                        + [t for b in self.beats for t in (b.narration, b.caption, b.bubble_text)]
+                        + [getattr(self, f) for f in ("cover_top", "cover_bottom") if hasattr(self, f)])
+        hit = INNUENDO.search(text)
+        if hit:
+            raise ValueError(f"'{hit.group(0)}' reads as sexual. Say literally what happened "
+                             "(e.g. 'shared a bed with', 'fell asleep next to') everywhere")
         return self
 
 
@@ -110,6 +123,11 @@ Rules:
   object matters to the story, and a tag_text for the key number or sign (e.g. "1967",
   "3 MONTHS", "SCRAP"). Speech bubbles only for short, sharp lines ("TAKE IT OFF.").
 - Keep everything brand-safe for Instagram and YouTube: no slurs, no explicit content.
+- Never imply anything sexual, criminal or abusive that the story does not plainly say,
+  above all between family members. Write what literally happened: "shared a bed with",
+  "fell asleep next to", "stayed in his daughter's room", never "slept with", "sleeps with",
+  "in bed with" or "hooked up". The same goes for the hook, cover headline, captions,
+  title, first comment and narration. Clickbait must still be literally true.
 
 Growth rules (these decide whether the reel is pushed to new viewers):
 - The first 2 seconds decide everything. Beat 1 drops the viewer into the conflict with

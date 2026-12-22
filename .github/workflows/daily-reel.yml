@@ -17,6 +17,10 @@ on:
         default: all
         type: choice
         options: [all, s1, s2]
+      republish:
+        description: "Optional: fixes/<release tag> folders (comma-separated) to republish instead of making reels"
+        default: ""
+        type: string
       mode:
         description: "full = render and publish, render = make the video only"
         default: render
@@ -68,7 +72,9 @@ jobs:
           [ -f models/voices-v1.0.bin ] || curl -sL -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
       - name: Make and publish the reel(s)
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ -n "${{ inputs.republish }}" ]; then
+            python run.py --republish "${{ inputs.republish }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SLOT="${{ inputs.slot }}"
             if [ "${{ inputs.mode }}" = "full" ]; then python run.py --slot "$SLOT" --now; else python run.py --slot "$SLOT" --no-post; fi
           else
