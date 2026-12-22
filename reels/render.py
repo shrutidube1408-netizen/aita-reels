@@ -16,9 +16,9 @@ from .tts import OUTRO, BeatTiming
 from .writer import Reel
 
 PAPER = (239, 228, 208)
-GROUND_Y = 1180
-LEFT_X, RIGHT_X = 300, 780
-CAPTION_Y = 1340
+GROUND_Y = 1290
+LEFT_X, RIGHT_X = 255, 825
+CAPTION_Y = 1420
 MUTED = (110, 102, 94)
 
 
@@ -101,7 +101,7 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
         hw = reel.hook.upper().split()
         top, bottom = " ".join(hw[: (len(hw) + 1) // 2]), " ".join(hw[(len(hw) + 1) // 2:])
     head_f = min(_text_fit(top, 960, 190).size, _text_fit(bottom, 960, 190).size)
-    head_font = art.font("Anton-Regular.ttf", head_f)
+    small_head = art.font("Anton-Regular.ttf", max(40, int(head_f * 0.5)))
     rng = random.Random(1)
     part_badge = None
     if reel.part_label.strip():
@@ -185,13 +185,17 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
             _paste_scaled(frame, bub, (sx, sy), art.ease_out_back((since - 0.05) / 0.2))
 
         d = ImageDraw.Draw(frame)
-        # cover headline while the hook plays (also the thumbnail frame)
+        # Headline: full size from the very first frame (the first frame is what people see
+        # before deciding to stay, and what YouTube may pick as the thumbnail), then it shrinks
+        # and stays on screen, so anyone who lands mid-reel knows the story.
         if bi == 0 and t < bt.end:
-            k = art.ease_out_back(t / 0.25)
-            if k > 0.05:
-                hf = art.font("Anton-Regular.ttf", max(10, int(head_f * min(1.0, k))))
-                d.text((WIDTH // 2, 330), top, font=hf, fill=art.INK[:3], anchor="mm")
-                d.text((WIDTH // 2, 330 + int(head_f * 0.98)), bottom, font=hf, fill=art.RED[:3], anchor="mm")
+            hf = art.font("Anton-Regular.ttf", head_f)
+            d.text((WIDTH // 2, 330), top, font=hf, fill=art.INK[:3], anchor="mm")
+            d.text((WIDTH // 2, 330 + int(head_f * 0.98)), bottom, font=hf, fill=art.RED[:3], anchor="mm")
+        elif t < voice_len:
+            d.text((WIDTH // 2, 300), top, font=small_head, fill=art.INK[:3], anchor="mm")
+            d.text((WIDTH // 2, 300 + int(small_head.size * 0.98)), bottom, font=small_head,
+                   fill=art.RED[:3], anchor="mm")
 
         # kinetic caption under the ground line: the words being spoken, key words in red
         if t < timings[-1].end + 0.05:
@@ -202,7 +206,7 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
             if cur is not None:
                 ci, chunk = cur
                 words = [w.text.upper() for w in chunk]
-                cf = _text_fit(" ".join(words), 980, 104, "ArchivoBlack-Regular.ttf")
+                cf = _text_fit(" ".join(words), 860, 104, "ArchivoBlack-Regular.ttf")  # room for the pop
                 pop = 1 + 0.18 * max(0.0, 1 - (t - chunk[0].start) / 0.1)
                 if pop > 1.01:
                     cf = art.font("ArchivoBlack-Regular.ttf", int(cf.size * pop))
@@ -247,6 +251,8 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
                     d.text((x0 + bw // 2, 990 + bh // 2), lbl, font=fb, fill=col, anchor="mm")
                 d.text((WIDTH // 2, 1210), "COMMENT YOUR VERDICT", font=art.font("Nunito.ttf", 44),
                        fill=MUTED, anchor="mm")
+                d.text((WIDTH // 2, 1420), "FOLLOW FOR DAILY DRAMA",
+                       font=_text_fit("FOLLOW FOR DAILY DRAMA", 960, max(10, int(56 * s_)), "ArchivoBlack-Regular.ttf"), fill=art.RED[:3], anchor="mm")
                 d.line([(WIDTH // 2, 1255), (WIDTH // 2, 1330)], fill=art.INK[:3], width=6)
                 d.line([(WIDTH // 2 - 26, 1302), (WIDTH // 2, 1332), (WIDTH // 2 + 26, 1302)], fill=art.INK[:3], width=6)
 

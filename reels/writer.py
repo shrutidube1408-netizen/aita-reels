@@ -77,11 +77,11 @@ class Reel(BaseModel):
     def _long_enough(self):
         # Every reel (each series part too) must run 30-60 s; ~4 spoken words a second.
         words = sum(len(b.narration.split()) for b in self.beats)
-        if words < 120:
-            raise ValueError(f"narration is only {words} words; it must be 130-165 words in total "
+        if words < 100:
+            raise ValueError(f"narration is only {words} words; it must be 110-135 words in total "
                              "(add beats or detail so the reel runs over 30 seconds)")
-        if words > 190:
-            raise ValueError(f"narration is {words} words; cut it to 130-165 words (under 60 seconds)")
+        if words > 170:
+            raise ValueError(f"narration is {words} words; cut it to 110-135 words")
         text = " ".join([self.hook, self.youtube_title, self.caption, self.first_comment]
                         + [t for b in self.beats for t in (b.narration, b.caption, b.bubble_text)]
                         + [getattr(self, f) for f in ("cover_top", "cover_bottom") if hasattr(self, f)])
@@ -119,7 +119,7 @@ Rules:
 - Style: very short declarative sentences, often 2-5 words, with deadpan punch lines
   ("Nobody noticed." "She never knew."). Concrete details (numbers, objects, times)
   beat adjectives.
-- The total narration across all beats must be 130-165 words (about 40-45 seconds spoken). Beat 1 is a hook that
+- The total narration across all beats must be 110-135 words (about 32-38 seconds spoken). Beat 1 is a hook that
   makes people stop scrolling. The last beat ends on the question, e.g. "Was he
   wrong?" Do not reveal the verdict. Do not say "asshole"; say "wrong".
 - Visual direction: the narrator is always on the LEFT, the other person on the RIGHT.
@@ -140,6 +140,14 @@ Growth rules (these decide whether the reel is pushed to new viewers):
   "Every morning he kissed his wife and left for work. He didn't have a job."
   The hook title is a curiosity gap that the story answers, e.g. "HE KEPT HER RING?!"
   cover_top + cover_bottom are the thumbnail headline (2-4 words total).
+- Beat 1's first five words must already contain the conflict (who did what to whom).
+  Background like "They married two years ago" or "She has a sister" is banned from
+  beat 1; give it in beat 2 or 3, only if needed. Data from this account: a reel that
+  opened with background lost half its viewers in the first 3 seconds.
+- Around the middle, add one re-hook line that raises the stakes ("And that was the
+  nice part." / "Then his mom found out.").
+- The last line asks a sharp either/or question with a stake, so people answer in one
+  word ("Was she wrong to cancel the wedding?"), never a vague "What do you think?".
 - Every beat must add new information or escalate. No filler, no moral lessons.
 - Pick stories where commenters will split roughly 50/50, or where there is a twist.
 - Caption line 1 reads like a search: who + what, e.g. "Boyfriend proposed with his ex's
@@ -154,7 +162,7 @@ Growth rules (these decide whether the reel is pushed to new viewers):
 SERIES_RULES = """
 
 This time write a TWO-PART series from the one story (both parts follow every rule above,
-each part 130-165 words of narration):
+each part 110-135 words of narration):
 - part1: part_label "PART 1". Setup and escalation. Its LAST beat stops right before the
   reveal or the big twist, on a cliffhanger line such as "Then his mom stood up and said
   something nobody expected." It must NOT ask NTA or YTA. outro_title "PART 2 TONIGHT",
