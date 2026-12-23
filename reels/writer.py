@@ -176,6 +176,19 @@ each part 110-135 words of narration):
 Set chosen_id to the story's id."""
 
 
+def _learnings() -> str:
+    """Lessons from the daily performance review (state/learnings.md), added to the rules."""
+    path = config.ROOT / "state" / "learnings.md"
+    try:
+        text = path.read_text().strip()
+    except FileNotFoundError:
+        return ""
+    if not text:
+        return ""
+    return ("\n\nLessons from this account's own reel performance (follow these; they come "
+            "from real views, skip rates, watch time and likes):\n" + text[:3000])
+
+
 def _listing(candidates: list[Story], body_chars: int) -> str:
     return "\n\n".join(
         f"<candidate id=\"{s.id}\" score=\"{s.score}\" comments=\"{s.comments}\">\n"
@@ -242,7 +255,7 @@ def _write_with_gemini(candidates: list[Story], target=Reel, extra: str = ""):
     key = config.env("GEMINI_API_KEY")
     schema = json.dumps(target.model_json_schema())
     messages = [
-        {"role": "system", "content": SYSTEM + extra + "\n\nReply with ONLY a JSON object matching this JSON schema:\n" + schema},
+        {"role": "system", "content": SYSTEM + _learnings() + extra + "\n\nReply with ONLY a JSON object matching this JSON schema:\n" + schema},
         {"role": "user", "content": "Here are today's candidate posts. Pick one and write the reel.\n\n"
                                     + _listing(candidates[:8], 4000)},
     ]
@@ -314,7 +327,7 @@ def _write_with_claude(candidates: list[Story], target=Reel, extra: str = ""):
     response = client.beta.messages.parse(
         model=config.CLAUDE_MODEL,
         max_tokens=16000,
-        system=SYSTEM + extra,
+        system=SYSTEM + _learnings() + extra,
         output_config={"effort": "medium"},
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",

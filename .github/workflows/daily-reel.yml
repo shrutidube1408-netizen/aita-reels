@@ -3,14 +3,14 @@ name: Daily AITA reels
 on:
   schedule:
     # Three reels a day, posted to Instagram by a Claude scheduled task (Windsor.ai) at
-    # 12:48 PM, 5:48 PM and 8:48 PM New York. GitHub has started these scheduled jobs up
-    # to 7.5 hours late, so the next day's reels are made the afternoon BEFORE, with
-    # same-day backup runs that do nothing if the day is already made.
-    # Cron is UTC (New York = UTC-5 in winter).
-    - cron: "17 17 * * *"   # 12:17 PM NY: make TOMORROW's s1 + s2/s3
-    - cron: "17 23 * * *"   # 6:17 PM NY: backup for tomorrow
-    - cron: "17 5 * * *"    # 12:17 AM NY: backup for today
-    - cron: "17 11 * * *"   # 6:17 AM NY: backup for today
+    # 1:18 PM, 7:18 PM and 10:18 PM India time (IST, UTC+5:30), plus a 4:18 PM catch-up.
+    # GitHub has started these scheduled jobs up to 8 hours late, so the next IST day's
+    # reels are made the day before, at times where even an 8-hour delay stays on the same
+    # IST day; same-day backups do nothing if the day is already made. Cron is UTC.
+    - cron: "17 3 * * *"    # 8:47 AM IST: make TOMORROW's s1 + s2/s3
+    - cron: "17 8 * * *"    # 1:47 PM IST: backup for tomorrow
+    - cron: "17 19 * * *"   # 12:47 AM IST: backup for today
+    - cron: "17 1 * * *"    # 6:47 AM IST: backup for today
   workflow_dispatch:
     inputs:
       slot:
@@ -18,6 +18,11 @@ on:
         default: all
         type: choice
         options: [all, s1, s2]
+      day:
+        description: "Which IST day to make reels for"
+        default: today
+        type: choice
+        options: [today, tomorrow]
       republish:
         description: "Optional: fixes/<release tag> folders (comma-separated) to republish instead of making reels"
         default: ""
@@ -50,7 +55,7 @@ jobs:
       YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
       REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
       REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
-      POST_TIMEZONE: ${{ vars.POST_TIMEZONE || 'America/New_York' }}
+      POST_TIMEZONE: ${{ vars.POST_TIMEZONE || 'Asia/Kolkata' }}
       PUBLISH_RELEASE: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -77,10 +82,10 @@ jobs:
             python run.py --republish "${{ inputs.republish }}"
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SLOT="${{ inputs.slot }}"
-            if [ "${{ inputs.mode }}" = "full" ]; then python run.py --slot "$SLOT" --now; else python run.py --slot "$SLOT" --no-post; fi
+            if [ "${{ inputs.mode }}" = "full" ]; then python run.py --slot "$SLOT" --day "${{ inputs.day }}" --now; else python run.py --slot "$SLOT" --day "${{ inputs.day }}" --no-post; fi
           else
             case "${{ github.event.schedule }}" in
-              "17 17 * * *"|"17 23 * * *") python run.py --slot all --day tomorrow ;;
+              "17 3 * * *"|"17 8 * * *") python run.py --slot all --day tomorrow ;;
               *) python run.py --slot all ;;
             esac
           fi

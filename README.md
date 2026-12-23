@@ -1,10 +1,13 @@
 # AITA relationship reels, 3 a day
 
-**Schedule (New York time):** 12:48 PM a standalone story; 5:48 PM Part 1 of a two-part
-story (ends on a cliffhanger, "Part 2 tonight"); 8:48 PM Part 2 (recap, reveal, verdict
-question). The workflow makes all three the afternoon before (12:17 PM, backups 6:17 PM, 12:17 AM, 6:17 AM, since GitHub can start scheduled jobs 7+ hours late), publishing
-releases `reel-YYYY-MM-DD-s1|s2|s3`; a Claude scheduled task posts each to Instagram and
-adds the first (pin-worthy) comment. YouTube uploads go up private right away.
+**Schedule (India time, IST):** 1:18 PM a standalone story; 7:18 PM Part 1 of a two-part
+story; 10:18 PM Part 2; a 4:18 PM run only catches up a skipped reel. The workflow makes
+each IST day's reels the day before (8:47 AM IST, backup 1:47 PM; same-day backups 12:47 AM
+and 6:47 AM IST), since GitHub can start scheduled jobs 8 hours late. Releases are tagged
+`reel-YYYY-MM-DD-s1|s2|s3` (IST date); a Claude scheduled task posts each to Instagram and
+adds the first comment. YouTube uploads go up private right away. A daily review (9:07 AM
+IST) reads the Instagram numbers and updates `state/learnings.md`, which the script writer
+follows.
 
 Every day this repo, on GitHub Actions (free):
 

@@ -32,7 +32,7 @@ MAX_SECONDS = float(env("MAX_SECONDS", "58.0"))
 MIN_SECONDS = float(env("MIN_SECONDS", "31.0"))
 
 # --- schedule ---
-POST_TIMEZONE = env("POST_TIMEZONE", "America/New_York")
+POST_TIMEZONE = env("POST_TIMEZONE", "Asia/Kolkata")
 POST_HOUR = int(env("POST_HOUR", "18"))
 POST_MINUTE = int(env("POST_MINUTE", "0"))
 

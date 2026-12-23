@@ -83,7 +83,7 @@ def main() -> int:
     ap.add_argument("--script", help="render a saved script JSON instead of fetching a story")
     ap.add_argument("--only", choices=["instagram", "youtube"], help="publish to one platform")
     ap.add_argument("--day", default="today", choices=["today", "tomorrow"],
-                    help="which New York day the reels are for (tomorrow = make them the day before)")
+                    help="which day (POST_TIMEZONE, India by default) the reels are for (tomorrow = make them the day before)")
     ap.add_argument("--slot", default="all", choices=["all", "s1", "s2"],
                     help="s1 = one standalone reel; s2 = a two-part series (published as s2 and s3); "
                          "all = both, the default for the early-morning scheduled run")
