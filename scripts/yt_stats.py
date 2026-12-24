@@ -83,6 +83,34 @@ def feed_stats(cid: str) -> dict:
     return out
 
 
+def api_stats(ids: list[str]) -> dict:
+    """Try the Data API with the upload login (works only if its scope allows reading)."""
+    cid, sec, tok = (os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+    if not (cid and sec and tok):
+        return {}
+    try:
+        at = requests.post("https://oauth2.googleapis.com/token", timeout=20, data={
+            "client_id": cid, "client_secret": sec, "refresh_token": tok,
+            "grant_type": "refresh_token"}).json()["access_token"]
+        out = {}
+        for i in range(0, len(ids), 50):
+            r = requests.get("https://www.googleapis.com/youtube/v3/videos", timeout=20,
+                             params={"part": "statistics,status", "id": ",".join(ids[i:i + 50])},
+                             headers={"Authorization": f"Bearer {at}"})
+            if r.status_code != 200:
+                print(f"[api] {r.status_code} {r.text[:200]}", file=sys.stderr)
+                return out
+            for it in r.json().get("items", []):
+                st = it.get("statistics", {})
+                out[it["id"]] = {"views": int(st.get("viewCount", 0)), "likes": int(st.get("likeCount", 0)),
+                                 "comments": int(st.get("commentCount", 0)),
+                                 "privacy": it.get("status", {}).get("privacyStatus")}
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f"[api] {e}", file=sys.stderr)
+        return {}
+
+
 def main() -> int:
     posted = json.loads((STATE / "posted.json").read_text())
     rows, public_meta = [], []
@@ -96,7 +124,7 @@ def main() -> int:
         rows.append({"tag": f"reel-{p['date']}-{p.get('slot', '?')}", "id": vid,
                      "title": p.get("title"), "public": bool(meta)})
     cid = channel_id(public_meta)
-    feed = feed_stats(cid) if cid else {}
+    feed = api_stats([r["id"] for r in rows]) or (feed_stats(cid) if cid else {})
     for row in rows:
         row.update(feed.get(row["id"], {}))
         if row["id"] in feed:
