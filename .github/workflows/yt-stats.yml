@@ -1,0 +1,33 @@
+name: YouTube Shorts stats
+
+# Free view/like counts and public/private status for every Short (no API key).
+# The 9:07 AM IST daily review dispatches this and reads state/yt_stats.json.
+on:
+  schedule:
+    - cron: "37 1 * * *"   # 7:07 AM IST (GitHub may start it hours late; the review also dispatches it)
+  workflow_dispatch:
+
+concurrency:
+  group: yt-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python scripts/yt_stats.py
+      - name: Save stats
+        run: |
+          git config user.name "aita-reels-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/yt_stats.json state/yt_stats_history.jsonl state/yt_channel.txt 2>/dev/null || git add state/yt_stats.json state/yt_stats_history.jsonl
+          git diff --cached --quiet || (git commit -m "YouTube stats" && git pull --rebase && git push)
