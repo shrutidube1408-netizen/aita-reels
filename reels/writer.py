@@ -63,7 +63,7 @@ class Reel(BaseModel):
     verdict_question: str = Field(default="", description="End card question about the main person, "
                                   "max 16 chars, e.g. 'WAS HE WRONG?' or 'WAS SHE WRONG?'")
     beats: list[Beat] = Field(description="10 to 14 beats")
-    youtube_title: str = Field(description="Under 60 chars, curiosity-driven, searchable words, no hashtags")
+    youtube_title: str = Field(description="Under 70 chars, phrased the way people search YouTube: 'AITA for <what the poster did>?' in first person with the concrete detail (money, person, place), no hashtags")
     caption: str = Field(description="Caption: line 1 is a searchable keyword hook, then 1-2 short lines, "
                                      "then a share prompt, then a specific either/or verdict question")
     hashtags: list[str] = Field(description="4-6 niche hashtags without #")
@@ -77,11 +77,11 @@ class Reel(BaseModel):
     def _long_enough(self):
         # Every reel (each series part too) must run 30-60 s; ~4 spoken words a second.
         words = sum(len(b.narration.split()) for b in self.beats)
-        if words < 100:
-            raise ValueError(f"narration is only {words} words; it must be 110-135 words in total "
+        if words < 88:
+            raise ValueError(f"narration is only {words} words; it must be 95-110 words in total "
                              "(add beats or detail so the reel runs over 30 seconds)")
-        if words > 170:
-            raise ValueError(f"narration is {words} words; cut it to 110-135 words")
+        if words > 150:
+            raise ValueError(f"narration is {words} words; cut it to 95-110 words")
         text = " ".join([self.hook, self.youtube_title, self.caption, self.first_comment]
                         + [t for b in self.beats for t in (b.narration, b.caption, b.bubble_text)]
                         + [getattr(self, f) for f in ("cover_top", "cover_bottom") if hasattr(self, f)])
@@ -119,7 +119,7 @@ Rules:
 - Style: very short declarative sentences, often 2-5 words, with deadpan punch lines
   ("Nobody noticed." "She never knew."). Concrete details (numbers, objects, times)
   beat adjectives.
-- The total narration across all beats must be 110-135 words (about 32-38 seconds spoken). Beat 1 is a hook that
+- The total narration across all beats must be 95-110 words (about 30-33 seconds spoken). Beat 1 is a hook that
   makes people stop scrolling. The last beat ends on the question, e.g. "Was he
   wrong?" Do not reveal the verdict. Do not say "asshole"; say "wrong".
 - Visual direction: the narrator is always on the LEFT, the other person on the RIGHT.
@@ -163,17 +163,17 @@ Growth rules (these decide whether the reel is pushed to new viewers):
 SERIES_RULES = """
 
 This time write a TWO-PART series from the one story (both parts follow every rule above,
-each part 110-135 words of narration):
+each part 95-110 words of narration):
 - part1: part_label "PART 1". Setup and escalation. Its LAST beat stops right before the
   reveal or the big twist, on a cliffhanger line such as "Then his mom stood up and said
   something nobody expected." It must NOT ask NTA or YTA. outro_title "PART 2 TONIGHT",
   outro_sub "FOLLOW SO YOU DON'T MISS IT". Its caption says Part 2 is out tonight and asks
-  people to guess what happened next in the comments. youtube_title starts "Part 1:".
+  people to guess what happened next in the comments. youtube_title is the AITA question ending "(Part 1)".
   first_comment asks them to guess what happens next.
 - part2: part_label "PART 2". Beat 1 recaps part 1 in one sentence ("Last time, ...").
   Then the reveal, what happened after (use the post's edits or updates if any), and it
   ends on the verdict question. Same characters as part1 (same labels, hair, shirts).
-  Its caption mentions Part 1 is the previous reel. youtube_title starts "Part 2:".
+  Its caption mentions Part 1 is the previous reel. youtube_title is the AITA question ending "(Part 2)".
 Set chosen_id to the story's id."""
 
 
@@ -187,7 +187,7 @@ def _learnings() -> str:
     if not text:
         return ""
     return ("\n\nLessons from this account's own reel performance (follow these; they come "
-            "from real views, skip rates, watch time and likes):\n" + text[:3000])
+            "from real views, skip rates, watch time and likes):\n" + text[:4000])
 
 
 def _listing(candidates: list[Story], body_chars: int) -> str:

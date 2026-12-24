@@ -4,6 +4,17 @@ Data as of 2026-12-24 (5 followers, 8 reels, so treat these as leanings, not law
 Two reels took off: the $4,000 Mexico wedding (1,561 views, 31% skipped in 3 s, 21 s watched)
 and Part 1 of the vacation beds story (1,499 views, 28%, 21 s). The other six got 123-277.
 
+## YouTube Shorts come first (Shreeya, 2026-12-24)
+YouTube views matter more than Instagram. When a YouTube lesson and an Instagram lesson disagree, follow YouTube.
+Studio data 2026-12-24 (14 Shorts, 0 subscribers): 75% of viewers are in the US. The 20-second Hawaii
+plane-ticket Short has 87 views (41% stayed, viewers rewatched the start); the $4,000 Mexico wedding has 38 (53% stayed);
+the 37-48 s Shorts have 0-20, and every Part 2 has 0-5. The baby-shower Short: 64% swiped away.
+- Shorter wins on YouTube: aim for the low end of the word range, cut any beat that only adds background.
+- Up to 80% of views on small Shorts came from YouTube search, so the title must be what people type:
+  "AITA for refusing to pay $4,000 for my friend's Mexico wedding?" beats "Bride Changes Wedding To Mexico".
+- Every Short must make sense alone: Part 2s get almost no YouTube views, so Part 2 restates the setup in one line.
+
+## Instagram lessons
 - Pick stories with one odd, concrete situation you can picture and argue about: a bride moving
   her wedding and billing a bridesmaid $4,000; a husband leaving his wife's bed every night of a
   vacation. Generic cheating did worse (162 and 277 views), so pick cheating only when the
