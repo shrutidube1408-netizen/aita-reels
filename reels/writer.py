@@ -142,8 +142,9 @@ Growth rules (these decide whether the reel is pushed to new viewers):
   cover_top + cover_bottom are the thumbnail headline (2-4 words total).
 - Beat 1's first five words must already contain the conflict (who did what to whom).
   Background like "They married two years ago" or "She has a sister" is banned from
-  beat 1; give it in beat 2 or 3, only if needed. Data from this account: a reel that
-  opened with background lost half its viewers in the first 3 seconds.
+  beat 1; give it in beat 2 or 3, only if needed. Data from this account: the reel that
+  opened "They had been happily married for twenty long years" lost 62% of its viewers
+  in the first 3 seconds.
 - Around the middle, add one re-hook line that raises the stakes ("And that was the
   nice part." / "Then his mom found out.").
 - The last line asks a sharp either/or question with a stake, so people answer in one
