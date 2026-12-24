@@ -25,6 +25,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -q requests
       - run: python scripts/yt_stats.py
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       - name: Save stats
         run: |
           git config user.name "aita-reels-bot"
