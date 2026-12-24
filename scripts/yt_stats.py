@@ -48,10 +48,27 @@ def channel_id(public_meta: list[dict]) -> str | None:
     return None
 
 
+def _feed(cid: str):
+    """The feed often answers 503 for a while; try the channel and uploads-playlist URLs."""
+    import time
+    urls = [{"channel_id": cid}, {"playlist_id": "UU" + cid[2:]}]
+    for attempt in range(6):
+        for params in urls:
+            r = requests.get("https://www.youtube.com/feeds/videos.xml", params=params,
+                             headers=UA, timeout=20)
+            if r.status_code == 200:
+                return r.content
+        print(f"[feed] {r.status_code}, retrying", file=sys.stderr)
+        time.sleep(20 * (attempt + 1))
+    return None
+
+
 def feed_stats(cid: str) -> dict:
-    r = requests.get("https://www.youtube.com/feeds/videos.xml", params={"channel_id": cid},
-                     headers=UA, timeout=20)
-    r.raise_for_status()
+    content = _feed(cid)
+    if content is None:
+        print("[feed] unavailable; reporting public status only", file=sys.stderr)
+        return {}
+    r = type("R", (), {"content": content})
     out = {}
     for e in ET.fromstring(r.content).findall("a:entry", NS):
         vid = e.findtext("yt:videoId", namespaces=NS)
