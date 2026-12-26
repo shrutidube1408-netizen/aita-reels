@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-26T07:55Z",
+  "checked_at": "2026-12-26T13:30Z",
   "channel_id": "UCFKfahPcmtJjkyDCXjBjhoA",
   "shorts": [
     {
@@ -42,73 +42,136 @@
       "tag": "reel-2026-12-23-s1",
       "id": "y_U4B0XWDYo",
       "title": "Mother-in-law kicks them out over aggressive dog",
-      "public": true
+      "public": true,
+      "views": 5,
+      "likes": 0,
+      "went_public": "2026-12-23T03:46:45+00:00"
     },
     {
       "tag": "reel-2026-12-23-s2",
       "id": "WTbxXqZAQmA",
       "title": "Part 1: Wife Kicks Husband to Couch for Toxic MIL",
-      "public": true
+      "public": true,
+      "views": 6,
+      "likes": 0,
+      "went_public": "2026-12-23T03:47:11+00:00"
     },
     {
       "tag": "reel-2026-12-23-s3",
       "id": "Cq7ua7f3_FM",
       "title": "Part 2: Husband Refuses Couch For Absentee MIL",
-      "public": true
+      "public": true,
+      "views": 6,
+      "likes": 0,
+      "went_public": "2026-12-23T03:47:31+00:00"
     },
     {
       "tag": "reel-2026-12-24-s1",
       "id": "fbLuV3TusT0",
       "title": "Fiance wants to dye his niece's hair to replace pregnant girlfriend at baby shower",
-      "public": true
+      "public": true,
+      "views": 12,
+      "likes": 1,
+      "went_public": "2026-12-23T17:10:45+00:00"
     },
     {
       "tag": "reel-2026-12-24-s2",
       "id": "MsH-XB137Lc",
       "title": "Part 1: Boyfriend demanded apology after free ride",
-      "public": true
+      "public": true,
+      "views": 9,
+      "likes": 0,
+      "went_public": "2026-12-23T17:11:33+00:00"
     },
     {
       "tag": "reel-2026-12-24-s3",
       "id": "1aLyEfiT2oo",
       "title": "Part 2: Boyfriend demanded apology after free ride",
-      "public": true
+      "public": true,
+      "views": 9,
+      "likes": 0,
+      "went_public": "2026-12-23T17:11:52+00:00"
     },
     {
       "tag": "reel-2026-12-25-s1",
       "id": "4pEYEoZsI5A",
       "title": "AITA for banning my girlfriend from walking naked around her male roommate?",
-      "public": true
+      "public": true,
+      "views": 16,
+      "likes": 1,
+      "went_public": "2026-12-24T14:52:54+00:00"
     },
     {
       "tag": "reel-2026-12-25-s2",
       "id": "-E0-PJ_5Vfc",
       "title": "AITA for what I said to a friend who kept my clothes after her baby passed? (Part 1)",
-      "public": true
+      "public": true,
+      "views": 1019,
+      "likes": 7,
+      "went_public": "2026-12-24T14:53:13+00:00"
     },
     {
       "tag": "reel-2026-12-25-s3",
       "id": "tTFf-8hRGR8",
       "title": "AITA for telling a friend I see why god took her baby after she kept my clothes? (Part 2)",
-      "public": true
+      "public": true,
+      "views": 31,
+      "likes": 2,
+      "went_public": "2026-12-24T14:53:30+00:00"
     },
     {
       "tag": "reel-2026-12-26-s1",
       "id": "09JxBxmUt04",
       "title": "AITA for telling my single mom sister not to rearrange our lives?",
-      "public": true
+      "public": true,
+      "views": 67,
+      "likes": 5,
+      "went_public": "2026-12-25T18:30:58+00:00"
     },
     {
       "tag": "reel-2026-12-26-s2",
       "id": "VyGl9jg3gQ8",
       "title": "AITA for refusing to pay my father-in-law $800 for painting? (Part 1)",
-      "public": true
+      "public": true,
+      "views": 226,
+      "likes": 5,
+      "went_public": "2026-12-25T18:35:34+00:00"
     },
     {
       "tag": "reel-2026-12-26-s3",
       "id": "3wvkOsWdTjw",
       "title": "AITA for refusing to pay my father-in-law $800 for painting? (Part 2)",
-      "public": true
+      "public": true,
+      "views": 23,
+      "likes": 1,
+      "went_public": "2026-12-25T18:38:02+00:00"
+    },
+    {
+      "tag": "reel-2026-12-27-s1",
+      "id": "-JqMCJ-cQqE",
+      "title": "AITA for asking my MIL to stop giving us free charity items?",
+      "public": true,
+      "views": 3,
+      "likes": 1,
+      "went_public": "2026-12-26T10:06:46+00:00"
+    },
+    {
+      "tag": "reel-2026-12-27-s2",
+      "id": "5I7ouBg7x6o",
+      "title": "AITA for going on vacation while my mom is hospitalized? (Part 1)",
+      "public": true,
+      "views": 4,
+      "likes": 0,
+      "went_public": "2026-12-26T10:25:13+00:00"
+    },
+    {
+      "tag": "reel-2026-12-27-s3",
+      "id": "CtjIMbI2qEg",
+      "title": "AITA for going on vacation while my mom is hospitalized? (Part 2)",
+      "public": true,
+      "views": 2,
+      "likes": 0,
+      "went_public": "2026-12-26T10:25:26+00:00"
     }
   ],
   "note": "views/likes come from the public RSS feed (latest 15 public uploads)"
