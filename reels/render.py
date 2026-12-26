@@ -101,6 +101,8 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
         hw = reel.hook.upper().split()
         top, bottom = " ".join(hw[: (len(hw) + 1) // 2]), " ".join(hw[(len(hw) + 1) // 2:])
     head_f = min(_text_fit(top, 960, 190).size, _text_fit(bottom, 960, 190).size)
+    # lowest pixel of the full-size headline, plus a small gap
+    head_bottom = 330 + int(head_f * 0.98) + art.font("Anton-Regular.ttf", head_f).getbbox(bottom, anchor="mm")[3] + 12
     small_head = art.font("Anton-Regular.ttf", max(40, int(head_f * 0.5)))
     rng = random.Random(1)
     part_badge = None
@@ -181,8 +183,11 @@ def render(reel: Reel, timings: list[BeatTiming], voice_wav: str, voice_len: flo
             left = beat.bubble_speaker == "left"
             sx = LEFT_X - 50 + bub.width // 2 if left else RIGHT_X + 50 - bub.width // 2
             sx = min(max(sx, bub.width // 2 + 30), WIDTH - bub.width // 2 - 30)
-            sy = head_top[0 if left else 1] - 20 - bub.height // 2
-            _paste_scaled(frame, bub, (sx, sy), art.ease_out_back((since - 0.05) / 0.2))
+            bottom_y = head_top[0 if left else 1] - 20
+            # In beat 1 the big headline is still up: shrink a tall bubble to fit under it.
+            fit = min(1.0, (bottom_y - head_bottom) / bub.height) if bi == 0 else 1.0
+            _paste_scaled(frame, bub, (sx, bottom_y - int(bub.height * fit / 2)),
+                          fit * art.ease_out_back((since - 0.05) / 0.2))
 
         d = ImageDraw.Draw(frame)
         # Headline: full size from the very first frame (the first frame is what people see
