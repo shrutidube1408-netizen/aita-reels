@@ -220,7 +220,7 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
     notes = {k: note_screens(tmp / f"note{k}", b) for k, b in enumerate(script["beats"]) if "screen" in b}
     total = round(beats[-1]["end"] * fps)
     i, prev, shot_start = 0, -1, 0.0
-    state = {"her": ["happy", "camera"], "him": ["happy", "camera"], "fries": -1, "fries2": -1}
+    state = {"her": ["happy", "camera"], "him": ["happy", "camera"], "fries": -1, "fries2": -1, "plant": False}
     for f in range(total):
         t = f / fps
         while i + 1 < len(beats) and t >= beats[i]["end"]:
@@ -229,7 +229,7 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
         new = i != prev
         cut = new and (prev < 0 or script["beats"][prev]["shot"] != b["shot"])
         if new:
-            state.update({k: b[k] for k in ("her", "him", "fries", "fries2") if k in b})
+            state.update({k: b[k] for k in ("her", "him", "fries", "fries2", "plant") if k in b})
             if "fries2" not in b:
                 state["fries2"] = -1
             if cut:
@@ -264,10 +264,11 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
         stage.him.pose(poses["him"])
         stage.box.home.x = -.75 if state["fries2"] >= 0 else 0
         stage.box2.home.x = .75
-        stage.box.pose(n, drop, squash)
+        stage.box.pose(n, 0 if state["plant"] else drop, 0 if state["plant"] else squash)
         stage.box2.pose(state["fries2"])
+        stage.plant.pose(state["plant"], t, drop, squash)
         stage.pose_hearts(local - .55 if b.get("hearts") else None)
-        lit = next((c for c, sp in ((stage.her, her), (stage.him, him)) if "phone" in sp[2:]), None)
+        lit = next((c for c, sp in ((stage.her, her), (stage.him, him)) if "phone" in sp[2:]), None) or getattr(stage, b.get("glow", ""), None)
         stage.night(bool(b.get("night")), lit)
         if b["shot"] == "phone":
             image = [p for at, p in notes[i] if local >= at][-1] if i in notes else screens[(i, local > .7)]
@@ -330,13 +331,13 @@ def overlay(frame, script, beats, t):
     i = next((k for k, m in enumerate(beats) if t < m["end"]), len(beats) - 1)
     b, m = script["beats"][i], beats[i]
     if b.get("bubble") and t >= sound.bubble_at(m, b):
-        x, y = {"wide": (330, 560), "two": (330, 480)}.get(b["shot"], (W / 2, 330))
+        x, y = {"wide": (330, 560), "two": (330, 480), "table": (330, 215)}.get(b["shot"], (W / 2, 330))
         if b.get("speaker") == "him" and x != W / 2:
             x = W - x
         paste(frame, bubble(b["bubble"]), x, y, max(.05, back((t - sound.bubble_at(m, b)) / .2)))
     for w, a, e, _ in m["words"]:
         if a <= t < e:
-            paste(frame, caption(w), W / 2, 1600 if b["shot"] == "phone" else 1330, .82 + .18 * back((t - a) / .1))
+            paste(frame, caption(w), W / 2, 1600 if b["shot"] in ("phone", "table") else 1330, .82 + .18 * back((t - a) / .1))
     return frame
 
 
