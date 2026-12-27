@@ -1,0 +1,33 @@
+{
+  "title": "You hate your boyfriend",
+  "post": {
+    "youtube_title": "POV: you hate your boyfriend for breathing 🙄 #ihatemybf",
+    "youtube_publish_at": "2026-12-27T17:00:00Z",
+    "caption": "POV: you hate your boyfriend because he's just sitting there. Breathing. 🙄\nHe asked what you wanted to eat. You said you didn't care. Then you ate his half of the fries.\n\nSend this to him with no context.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "What's the pettiest reason you've been mad at yours? 👇",
+    "thumb_offset_ms": 700
+  },
+  "voice": "af_heart",
+  "speed": 1.04,
+  "gap": 0.26,
+  "beats": [
+    {"say": "You hate your boyfriend.", "shot": "wide", "her": ["annoyed", "camera"], "him": ["happy", "partner"], "fries": -1},
+    {"say": "Look at him. Just sitting there. Breathing.", "shot": "him", "her": ["annoyed", "partner"], "him": ["content", "camera"], "push": 1.8},
+    {"say": "He says, \"What?\"", "shot": "him", "her": ["annoyed", "partner"], "him": ["happy", "partner"], "bubble": "what?", "speaker": "him"},
+    {"say": "You say, \"Nothing.\"", "shot": "her", "her": ["flat", "camera"], "him": ["happy", "partner"], "bubble": "nothing", "speaker": "her"},
+    {"say": "It was not nothing.", "shot": "her", "her": ["annoyed", "camera"], "him": ["happy", "partner"], "push": 2},
+    {"say": "Then he asks what you want to eat. You say, \"I don't care.\"", "shot": "her", "her": ["flat", "camera"], "him": ["happy", "partner"], "bubble": "i don't care", "speaker": "her"},
+    {"say": "So he orders fries.", "shot": "phone", "phone": 1, "phone_note": "for: her (she doesn't care)", "sfx": "ding"},
+    {"say": "You didn't care. But not like that.", "shot": "her", "her": ["annoyed", "partner"], "him": ["happy", "camera"]},
+    {"say": "The fries arrive.", "shot": "wide", "her": ["tempted", "table"], "him": ["happy", "table"], "fries": 26, "drop": true},
+    {"say": "You eat your half. Angrily.", "shot": "table", "her": ["annoyed", "table", "grab"], "him": ["happy", "partner"], "fries_to": 12, "sfx": "crunch"},
+    {"say": "Then you eat his half. Out of spite.", "shot": "her", "her": ["annoyed", "camera", "eat"], "him": ["flat", "table"], "fries": 2, "sfx": "crunch"},
+    {"say": "He says, \"I thought you didn't care.\"", "shot": "him", "her": ["annoyed", "partner"], "him": ["suspicious", "partner"], "bubble": "i thought you didn't care", "speaker": "him", "fries": 0},
+    {"say": "You have never hated anyone more.", "shot": "her", "her": ["annoyed", "camera"], "him": ["happy", "partner"], "push": 2.4},
+    {"say": "Then he gives you the last fry.", "shot": "two", "her": ["tempted", "partner"], "him": ["happy", "partner", "give"], "sfx": "sparkle"},
+    {"say": "Disgusting. You love him so much.", "shot": "her", "her": ["content", "partner"], "him": ["happy", "partner"], "hearts": true, "push": 1.6},
+    {"say": "He says, \"Are you mad at me?\"", "shot": "him", "her": ["content", "partner"], "him": ["pleading", "partner"], "bubble": "are you mad at me?", "speaker": "him"},
+    {"say": "You say, \"Yes.\"", "shot": "her", "her": ["annoyed", "camera"], "him": ["dread", "partner"], "bubble": "yes", "speaker": "her", "hold": 1.7}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "She said she's not hungry",
+  "voice": "am_michael",
+  "speed": 1.12,
+  "beats": [
+    {"say": "You ask your girlfriend if she wants fries.", "shot": "wide", "her": ["happy", "camera"], "him": ["happy", "partner", "nod"], "fries": -1},
+    {"say": "She says no. She's not hungry.", "shot": "her", "her": ["content", "camera", "shake"], "him": ["happy", "partner"]},
+    {"say": "You ask again. Because this has happened before.", "shot": "him", "her": ["happy", "camera"], "him": ["suspicious", "partner"], "sfx": "hmm"},
+    {"say": "She says, \"I'm sure.\"", "shot": "her", "her": ["smug", "camera"], "him": ["suspicious", "partner"], "bubble": "i'm sure", "speaker": "her"},
+    {"say": "So you order one fries. For one person.", "shot": "phone", "phone": 1, "sfx": "ding"},
+    {"say": "The fries arrive.", "shot": "wide", "her": ["tempted", "table"], "him": ["happy", "table"], "fries": 26, "drop": true},
+    {"say": "She looks at the fries.", "shot": "her", "her": ["tempted", "table"], "him": ["happy", "table"]},
+    {"say": "She says, \"Can I just have one?\"", "shot": "her", "her": ["pleading", "partner"], "him": ["dread", "camera"], "bubble": "can i just have one?", "speaker": "her", "push": 1.6},
+    {"say": "And you know. Those are not your fries anymore.", "shot": "him", "her": ["pleading", "partner"], "him": ["dread", "camera"], "push": 2.2},
+    {"say": "One becomes two. Two becomes nine.", "shot": "table", "her": ["content", "table", "grab"], "him": ["dread", "table"], "fries_to": 9, "sfx": "crunch"},
+    {"say": "She hasn't looked up in four minutes.", "shot": "her", "her": ["content", "table", "eat"], "him": ["flat", "partner"], "fries": 1, "sfx": "crunch"},
+    {"say": "You have one fry left.", "shot": "him", "her": ["content", "table"], "him": ["dread", "fry", "hold"], "fries": 0},
+    {"say": "She says, \"Are you gonna finish that?\"", "shot": "her", "her": ["pleading", "partner"], "him": ["dread", "partner", "hold"], "bubble": "are you gonna finish that?", "speaker": "her", "push": 1.6},
+    {"say": "You give it to her. Because you love her.", "shot": "two", "her": ["content", "partner"], "him": ["happy", "partner", "give"], "hearts": true, "sfx": "sparkle"},
+    {"say": "So next time, you order two.", "shot": "phone", "phone": 2, "phone_note": "for: me + \"not hungry\"", "sfx": "ding"},
+    {"say": "And she says, \"Why two? I'm not hungry.\"", "shot": "wide", "her": ["happy", "partner"], "him": ["happy", "partner"], "fries": 26, "fries2": 26, "bubble": "why two? i'm not hungry", "speaker": "her", "him_after": ["flat", "camera"], "hold": 1.3}
+  ]
+}

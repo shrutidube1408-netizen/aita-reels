@@ -67,8 +67,10 @@ def _find_ig_user(base: str, auth: dict) -> str:
 
 
 # ------------------------------------------------------------------ YouTube
-def youtube(video_path: str, title: str, description: str, tags: list[str]) -> str:
-    """YouTube Data API v3 upload with a stored OAuth refresh token."""
+def youtube(video_path: str, title: str, description: str, tags: list[str],
+            publish_at: str = "") -> str:
+    """YouTube Data API v3 upload with a stored OAuth refresh token.
+    publish_at (UTC, ISO 8601): upload now as private and let YouTube make it public then."""
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -94,12 +96,16 @@ def youtube(video_path: str, title: str, description: str, tags: list[str]) -> s
             "containsSyntheticMedia": True,  # AI voice disclosure
         },
     }
+    if publish_at:
+        body["status"].update(privacyStatus="private", publishAt=publish_at)
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(video_path, mimetype="video/mp4", resumable=True))
     resp = None
     while resp is None:
         _, resp = req.next_chunk()
-    print(f"[youtube] uploaded https://youtube.com/shorts/{resp['id']}")
+    status = resp.get("status", {})
+    print(f"[youtube] uploaded https://youtube.com/shorts/{resp['id']} "
+          f"({status.get('privacyStatus')}, publishes {status.get('publishAt', 'now')})")
     return resp["id"]
 
 

@@ -1,16 +1,7 @@
 name: Daily AITA reels
 
 on:
-  schedule:
-    # Three reels a day, posted to Instagram by a Claude scheduled task (Windsor.ai) at
-    # 1:18 PM, 7:18 PM and 10:18 PM India time (IST, UTC+5:30), plus a 4:18 PM catch-up.
-    # GitHub has started these scheduled jobs up to 8 hours late, so the next IST day's
-    # reels are made the day before, at times where even an 8-hour delay stays on the same
-    # IST day; same-day backups do nothing if the day is already made. Cron is UTC.
-    - cron: "17 3 * * *"    # 8:47 AM IST: make TOMORROW's s1 + s2/s3
-    - cron: "17 8 * * *"    # 1:47 PM IST: backup for tomorrow
-    - cron: "17 19 * * *"   # 12:47 AM IST: backup for today
-    - cron: "17 1 * * *"    # 6:47 AM IST: backup for today
+  # No schedule: Shreeya stopped the AITA reels on 2026-12-27. Manual runs only.
   workflow_dispatch:
     inputs:
       slot:

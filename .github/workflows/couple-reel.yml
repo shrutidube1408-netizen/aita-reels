@@ -1,0 +1,76 @@
+name: Couple reel (Blender)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script name in couple/scripts, without .json"
+        default: hate
+        type: string
+      mode:
+        description: "full = render, upload to YouTube and make the Instagram copy; render = video only"
+        default: render
+        type: choice
+        options: [render, full]
+
+concurrency:
+  group: couple-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SCRIPT: ${{ inputs.script }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PRIVACY: public
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3
+      - run: pip install -r requirements.txt -r couple/requirements.txt
+      - name: Cache voice model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+      - name: Download voice model
+        run: |
+          mkdir -p models
+          B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          [ -f models/kokoro-v1.0.onnx ] || curl -sfL -o models/kokoro-v1.0.onnx $B/kokoro-v1.0.onnx
+          [ -f models/voices-v1.0.bin ] || curl -sfL -o models/voices-v1.0.bin $B/voices-v1.0.bin
+      - name: Render
+        run: |
+          mkdir -p out
+          if [ -f "couple/ready/$SCRIPT.mp4" ]; then   # already rendered and approved: use that exact video
+            cp "couple/ready/$SCRIPT.mp4" "out/$SCRIPT.mp4"
+          else
+            python -m couple.make "couple/scripts/$SCRIPT.json" "out/$SCRIPT.mp4"
+          fi
+      - name: Save the video
+        uses: actions/upload-artifact@v4
+        with:
+          name: couple-${{ github.run_id }}
+          path: out/*.mp4
+          retention-days: 14
+      - name: Publish
+        if: inputs.mode == 'full'
+        run: python -m couple.publish "couple/scripts/$SCRIPT.json" "out/$SCRIPT.mp4"
+      - name: Remember what was posted
+        if: always() && inputs.mode == 'full'
+        run: |
+          [ -f state/couple_posted.json ] || exit 0
+          git config user.name "aita-reels-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/couple_posted.json
+          git diff --cached --quiet || (git commit -m "Log posted couple reel" && git pull --rebase && git push)
