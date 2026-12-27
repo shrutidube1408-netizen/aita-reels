@@ -123,6 +123,13 @@ def main() -> int:
             public_meta.append(meta)
         rows.append({"tag": f"reel-{p['date']}-{p.get('slot', '?')}", "id": vid,
                      "title": p.get("title"), "public": bool(meta)})
+    couple = STATE / "couple_posted.json"
+    for name, p in (json.loads(couple.read_text()) if couple.exists() else {}).items():
+        meta = oembed(p["youtube"])
+        if meta:
+            public_meta.append(meta)
+        rows.append({"tag": f"couple-{name}", "id": p["youtube"],
+                     "title": (meta or {}).get("title", name), "public": bool(meta)})
     cid = channel_id(public_meta)
     feed = api_stats([r["id"] for r in rows]) or (feed_stats(cid) if cid else {})
     for row in rows:
