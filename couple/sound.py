@@ -74,6 +74,10 @@ def sfx(name):
             a = int(i * .07 * SR)
             out[a:a + n] += np.sin(2 * np.pi * f * np.arange(n) / SR) * _env(n, .003, .14) * .16
         return out
+    if name == "sting":  # low "uh-oh" for a reveal
+        n = int(1.4 * SR)
+        t = np.arange(n) / SR
+        return sum(np.sin(2 * np.pi * f * t) for f in (98, 103.8, 147, 196)) * _env(n, .02, .5) * .22
     if name == "hmm":
         n = int(.5 * SR)
         f = np.where(np.arange(n) < n // 2, 233, 196)
@@ -158,9 +162,11 @@ def mix(voice, script, beats):
         if b.get("drop"):
             add("thud", m["start"] + .3, .8)
         if b.get("bubble"):
-            add("pop", bubble_at(m), .6)
+            add("pop", bubble_at(m, b), .6)
     return np.clip(out, -1, 1)
 
 
-def bubble_at(m):
+def bubble_at(m, b):
+    if b.get("bubble_after"):
+        return m["speech_end"] + b["bubble_after"]
     return next((w[1] for w in m["words"] if w[3]), m["start"])

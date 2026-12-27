@@ -162,7 +162,7 @@ def aim(obj, az, el, roll=0.0):
 
 # Every mood is a small set of face numbers; the animator blends between them.
 MOODS = {
-    #            brow lift, brow tilt (+ angry), mouth curve (+ smile), mouth width, eye open, eye size, happy-closed
+    #            brow lift, brow tilt (+ angry), mouth curve (+ smile), mouth width, eye open, eye size, closed (1 happy, -1 asleep)
     "happy":      dict(lift=3, tilt=0, curve=7, width=13, open=1.0, size=1.0, closed=0),
     "content":    dict(lift=4, tilt=0, curve=8, width=13, open=1.0, size=1.0, closed=1),
     "flat":       dict(lift=-1, tilt=0, curve=0, width=10, open=0.85, size=1.0, closed=0),
@@ -170,6 +170,8 @@ MOODS = {
     "suspicious": dict(lift=-3, tilt=3, curve=-1, width=9, open=0.5, size=1.0, closed=0),
     "dread":      dict(lift=6, tilt=-7, curve=-6, width=11, open=1.12, size=0.92, closed=0),
     "pleading":   dict(lift=6, tilt=-7, curve=3, width=7, open=1.18, size=1.28, closed=0),
+    "asleep":     dict(lift=2, tilt=0, curve=3, width=7, open=1.0, size=1.0, closed=-1),
+    "creepy":     dict(lift=7, tilt=0, curve=10, width=17, open=1.2, size=1.1, closed=0),
     "tempted":    dict(lift=8, tilt=-2, curve=4, width=8, open=1.2, size=1.25, closed=0),
     "shocked":    dict(lift=9, tilt=-2, curve=-3, width=6, open=1.25, size=1.05, closed=0),
     "smug":       dict(lift=1, tilt=2, curve=6, width=11, open=0.6, size=1.0, closed=0),
@@ -216,6 +218,7 @@ class Character:
             self.arm.append(Tube(skin, 0.145, 12, self.root))
             self.hand.append(ball(skin, 0.19, parent=self.root))
         self.fry = box(mat("fry"), (0.1, 0.1, 0.72), (0, 0, 0), 0.03, self.root)
+        self.phone = box(mat("black", 0.3), (0.62, 0.07, 1.05), (0, 0, 0), 0.05, self.root)
         (self._hair_her if key == "her" else self._hair_him)()
 
     # ---- hair -------------------------------------------------------------------------------
@@ -308,7 +311,7 @@ class Character:
         gx, gy = p["gaze"]
         closed = p["closed"]
         eo = max(0.06, p["open"] * (1 - p["blink"]))
-        show_lid = closed > 0.5 or eo < 0.16
+        show_lid = abs(closed) > 0.5 or eo < 0.16
         for i, s in enumerate((-1, 1)):
             az, el = s * 23 + gx * 5, -3 + gy * 4
             e = self.eyes[i]
@@ -322,7 +325,7 @@ class Character:
             sh.scale = (0.043 * sz, 0.02, 0.05 * sz * min(1, eo))
             e.hide_render = sh.hide_render = show_lid
             self.lids[i].hide(not show_lid)
-            arc = 4.5 if closed > 0.5 else -1.5
+            arc = 4.5 if closed > 0.5 else -3 if closed < -0.5 else -1.5
             self.lids[i].set([on_head(az + 8 * u, el + arc * (1 - u * u) - 1, 1.012) for u in (k / 4 - 1 for k in range(9))])
             up = 20 + p["lift"] if self.key == "him" else 15 + p["lift"]
             # u runs from the outer end (-1) to the inner end (+1)
@@ -365,6 +368,10 @@ class Character:
             cut = 0.86 if self.long_sleeve else 0.42
             full = [pts[0].lerp(pts[1], 0)] + [self._at(pts, cut * j / (n - 1)) for j in range(1, n)]
             self.sleeve[i].set(full)
+        self.phone.hide_render = not p.get("phone")
+        if p.get("phone"):
+            self.phone.location = (Vector(p["hands"][0]) + Vector(p["hands"][1])) / 2 + Vector((0, -0.05, 0.3))
+            self.phone.rotation_euler = (-0.35, 0, 0)
         self.fry.hide_render = not p["fry"]
         if p["fry"]:
             hd = Vector(p["hands"][1 if self.key == "her" else 0])
@@ -522,7 +529,8 @@ class Stage:
         w.use_nodes = True
         w.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFE9DA")
         w.node_tree.nodes["Background"].inputs[1].default_value = 0.62
-        self._light("SUN", 2.7, (-5, -9, 11), (0, 0, 1.5), (1, .94, .86), .12)
+        self.bg = w.node_tree.nodes["Background"]
+        self.sun = self._light("SUN", 2.7, (-5, -9, 11), (0, 0, 1.5), (1, .94, .86), .12)
         box(mat("wall", .9), (24, .2, 14), (0, 2.6, 6), 0)
         box(mat("wall_low", .9), (24, .12, .5), (0, 2.45, .25), .03)
         box(mat("floor", .7), (24, 24, .2), (0, -8, -.1), 0)
@@ -552,7 +560,9 @@ class Stage:
             lf = ball(mat("leaf", .6), (.2, .07, .85), (-4.1 + .45 * math.cos(a), 1.2 + .35 * math.sin(a), 1.75 + .12 * (i % 3)))
             lf.rotation_euler = (-.45 * math.sin(a), .5 * math.cos(a), a)
         Tube(mat("wood_dark"), .05, 2).set([Vector((3.75, 1.8, 0)), Vector((3.75, 1.8, 4.6))])
-        loft(mat("lamp", .8, .9), [(4.5, .75, .75), (5.5, .45, .45)], power=2).location = (3.75, 1.8, 0)
+        self.lamp = mat("lamp", .8, .9)
+        self.glow = self._light("AREA", 0, (0, -2, 3), (0, 0, 3.4), (.62, .8, 1), .7)
+        loft(self.lamp, [(4.5, .75, .75), (5.5, .45, .45)], power=2).location = (3.75, 1.8, 0)
         shelf = box(mat("wood"), (1.5, .45, .1), (3.1, 2.3, 6.3), .03)
         shelf.location.x = 3.2
 
@@ -571,6 +581,18 @@ class Stage:
             ball(mat("leaf"), (.15, .03, .33), (x, y - .1, z + .05))
             ball(mat("leaf"), (.09, .03, .16), (x + .2, y - .1, z + .12))
             box(mat("red"), (.4, .04, .25), (x, y - .1, z - .32), .02)
+
+    def night(self, on, phone_light=None):
+        """Lights out; phone_light is the character whose face the phone lights up."""
+        self.bg.inputs[0].default_value = lin("#5B74C8" if on else "#FFE9DA")
+        self.bg.inputs[1].default_value = 0.27 if on else 0.62
+        self.sun.data.energy = 0.35 if on else 2.7
+        self.sun.data.color = (.5, .65, 1) if on else (1, .94, .86)
+        self.lamp.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0 if on else .9
+        self.glow.data.energy = 55 if on and phone_light else 0
+        if phone_light:
+            self.glow.location = (phone_light.x, -1.75, 2.75)
+            self.glow.rotation_euler = (Vector((0, 1.6, 0.75))).to_track_quat("-Z", "Y").to_euler()
 
     def camera(self, pos, target, lens=50, roll=0.0, focus=None):
         self.cam.location = pos

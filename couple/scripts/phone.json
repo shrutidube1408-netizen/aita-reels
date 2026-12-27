@@ -1,0 +1,30 @@
+{
+  "title": "He's hiding his phone",
+  "voice": "af_heart",
+  "speed": 1.04,
+  "gap": 0.24,
+  "post": {
+    "youtube_title": "POV: your boyfriend is hiding his phone (wait for it) #ihatemybf",
+    "youtube_publish_at": "2026-12-28T17:00:00Z",
+    "caption": "POV: your boyfriend is hiding something on his phone. So you wait until he's asleep. 👀\nThe last line of the note though.\n\nSend this to someone who says \"I don't want anything\" and means it zero percent.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "What would you find on his phone at 2 AM? 👀",
+    "thumb_offset_ms": 700
+  },
+  "beats": [
+    {"say": "Your boyfriend is hiding something.", "shot": "wide", "her": ["suspicious", "partner"], "him": ["happy", "phone", "phone"], "fries": -1},
+    {"say": "He keeps smiling. Not at you. At his phone.", "shot": "him", "her": ["suspicious", "partner"], "him": ["happy", "phone", "phone"], "push": 1.6},
+    {"say": "You ask who it is. He says, \"Nobody.\"", "shot": "him", "her": ["annoyed", "partner"], "him": ["shocked", "partner", "phone"], "bubble": "nobody", "speaker": "him"},
+    {"say": "Nobody is making him very happy.", "shot": "her", "her": ["flat", "camera"], "him": ["happy", "phone", "phone"], "push": 2},
+    {"say": "So you wait until he's asleep.", "shot": "two", "night": true, "her": ["shocked", "camera"], "him": ["asleep", "camera", "asleep"], "sfx": "hmm"},
+    {"say": "You try your birthday. It opens. Annoying.", "shot": "phone", "night": true, "screen": {"type": "lock"}, "her": ["suspicious", "phone", "phone"]},
+    {"say": "There's a note. It's called, \"Do not show her.\"", "shot": "phone", "night": true, "screen": {"type": "note", "title": "DO NOT SHOW HER"}, "sfx": "sting"},
+    {"say": "You knew it.", "shot": "her", "night": true, "her": ["dread", "phone", "phone"], "him": ["asleep", "camera", "asleep"], "push": 3, "hold": 0.45},
+    {"say": "It's a list. Of everything you said you didn't want.", "shot": "phone", "night": true, "screen": {"type": "note", "title": "DO NOT SHOW HER", "items": ["the yellow lamp", "flowers", "the big pillow", "\"no fries for me\"", "a birthday party"]}},
+    {"say": "And he bought every single one.", "shot": "phone", "night": true, "screen": {"type": "note", "title": "DO NOT SHOW HER", "items": ["the yellow lamp", "flowers", "the big pillow", "\"no fries for me\"", "a birthday party"], "ticks": 5}, "sfx": "sparkle"},
+    {"say": "You hate him. You hate him so much.", "shot": "her", "night": true, "her": ["pleading", "phone", "phone"], "him": ["asleep", "camera", "asleep"], "hearts": true, "push": 1.6},
+    {"say": "Then you scroll to the last line.", "shot": "her", "night": true, "her": ["suspicious", "phone", "phone"], "him": ["asleep", "camera", "asleep"]},
+    {"say": "\"She is reading this right now.\"", "shot": "phone", "night": true, "screen": {"type": "note", "title": "DO NOT SHOW HER", "last": ["she is", "reading this", "right now."]}, "sfx": "sting", "hold": 0.6},
+    {"say": "You turn around.", "shot": "two", "night": true, "her": ["dread", "phone", "phone"], "him": ["creepy", "partner"], "her_after": ["shocked", "partner", "phone"], "bubble": "hi", "bubble_after": 0.5, "speaker": "him", "hold": 2.0}
+  ]
+}
