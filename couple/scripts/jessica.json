@@ -1,0 +1,30 @@
+{
+  "title": "Who is Jessica?",
+  "voice": "af_heart",
+  "speed": 1.05,
+  "gap": 0.24,
+  "post": {
+    "youtube_publish_at": "2026-12-29T17:00:00Z",
+    "youtube_title": "POV: your boyfriend said another girl's name in his sleep #ihatemybf",
+    "caption": "POV: your boyfriend said another girl's name in his sleep. So you investigated. 🔍\nJessica, if you're reading this, I'm sorry.\n\nSend this to the friend who would find Jessica in four minutes.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "Be honest: team you or team Jessica? 👇",
+    "thumb_offset_ms": 1500
+  },
+  "beats": [
+    {"say": "Your boyfriend said another girl's name in his sleep.", "shot": "two", "night": true, "glow": "her", "her": ["shocked", "partner"], "him": ["asleep", "camera", "asleep"], "bubble": "jessica...", "bubble_after": -0.9, "speaker": "him", "fries": -1},
+    {"say": "Jessica.", "shot": "her", "night": true, "glow": "her", "her": ["annoyed", "camera"], "him": ["asleep", "camera", "asleep"], "push": 3, "sfx": "sting", "hold": 0.4},
+    {"say": "You don't know a Jessica. So you investigate.", "shot": "her", "her": ["suspicious", "partner"], "him": ["happy", "camera"]},
+    {"say": "Monday. He told someone, she looks beautiful today.", "shot": "phone", "screen": {"type": "note", "title": "JESSICA: EVIDENCE", "items": ["\"beautiful today\""]}},
+    {"say": "Tuesday. He came home with dirt on his hands.", "shot": "phone", "screen": {"type": "note", "title": "JESSICA: EVIDENCE", "items": ["\"beautiful today\"", "dirt on his hands??"]}},
+    {"say": "Wednesday. He's moving her into a bigger place.", "shot": "phone", "screen": {"type": "note", "title": "JESSICA: EVIDENCE", "items": ["\"beautiful today\"", "dirt on his hands??", "A BIGGER PLACE"]}, "sfx": "sting"},
+    {"say": "So you say it. \"Who is Jessica?\"", "shot": "her", "her": ["annoyed", "partner"], "him": ["shocked", "partner"], "bubble": "who is jessica?", "speaker": "her", "push": 1.8},
+    {"say": "He says, \"I didn't want you to meet her like this.\"", "shot": "him", "her": ["annoyed", "partner"], "him": ["dread", "partner"], "bubble": "not like this", "speaker": "him"},
+    {"say": "Jessica is a plant.", "shot": "table", "her": ["shocked", "table"], "him": ["content", "table"], "plant": true, "drop": true, "hold": 0.7},
+    {"say": "He waters her. He sings to her. She's thriving.", "shot": "him", "her": ["flat", "camera"], "him": ["content", "table"], "hearts": true},
+    {"say": "You hate him. And you hate Jessica.", "shot": "her", "her": ["annoyed", "camera"], "him": ["happy", "table"], "push": 2},
+    {"say": "But that night, he wakes up, and you're not asleep.", "shot": "him", "night": true, "glow": "him", "her": ["flat", "table"], "him": ["asleep", "camera", "asleep"], "him_after": ["shocked", "partner"], "sfx": "hmm", "hold": 0.6},
+    {"say": "You're telling Jessica everything.", "shot": "table", "night": true, "glow": "her", "her": ["pleading", "table"], "him": ["shocked", "partner"], "bubble": "and THEN he said", "bubble_after": -1.0, "speaker": "her", "hold": 0.5},
+    {"say": "Now you both hate him.", "shot": "table", "night": true, "glow": "her", "her": ["annoyed", "partner"], "him": ["dread", "camera"], "hold": 1.8}
+  ]
+}

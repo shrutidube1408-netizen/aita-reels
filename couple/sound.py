@@ -148,7 +148,7 @@ def narrate(script):
 
 def mix(voice, script, beats):
     out = voice / (np.abs(voice).max() or 1) * .85
-    bed = music(len(out) / SR)
+    bed = music(len(out) / SR + .01)[:len(out)]
     fade = np.minimum(1, np.arange(len(bed))[::-1] / (.6 * SR))
     out = out + bed * fade * .10
 

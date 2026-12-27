@@ -11,7 +11,10 @@ import random
 import bpy
 from mathutils import Vector
 
+from reels.config import ASSETS
+
 HEAD = Vector((1.0, 0.92, 0.95))  # head ellipsoid radii; the face looks towards -Y
+FONT = ASSETS / "fonts" / "ArchivoBlack-Regular.ttf"
 TABLE_TOP = 1.02
 FRIES_AT = Vector((0.0, -2.3, TABLE_TOP))
 
@@ -437,6 +440,42 @@ class FriesBox:
         self.root.scale = (1.15 * (1 + squash * .5), 1.15 * (1 + squash * .5), 1.15 * (1 - squash))
 
 
+class Plant:
+    """A lush potted plant with a name tag, for the coffee table."""
+
+    def __init__(self, name="JESSICA"):
+        self.root = _link(bpy.data.objects.new("plant", None))
+        self.home = FRIES_AT.copy()
+        loft(mat("pot", .5), [(0, .34, .34), (.04, .37, .37), (.62, .5, .5), (.64, .56, .56), (.8, .57, .57), (.82, .5, .5)],
+             self.root, power=2)
+        ball(mat("wood_dark", .9), (.49, .49, .06), (0, 0, .8), self.root)
+        self.leaves = []
+        for ring, (n, tilt, length) in enumerate(((7, 1.05, .62), (6, .65, .78), (4, .22, .85))):
+            for i in range(n):
+                a = 2 * math.pi * (i + ring * .37) / n
+                pivot = _link(bpy.data.objects.new("leaf", None), self.root)
+                pivot.location = (.12 * math.cos(a), .12 * math.sin(a), .82)
+                ball(mat("leaf", .45), (.2, .05, length / 2), (0, 0, length / 2 + .08), pivot, 24)
+                self.leaves.append((pivot, a, tilt))
+        box(mat("cream", .8), (.86, .04, .3), (0, -.56, .4), .03, self.root)
+        cu = bpy.data.curves.new("tag", "FONT")
+        cu.body, cu.size, cu.align_x, cu.align_y, cu.extrude = name, .19, "CENTER", "CENTER", .008
+        cu.font = bpy.data.fonts.load(str(FONT))
+        cu.materials.append(mat("black"))
+        t = _link(bpy.data.objects.new("tag", cu), self.root)
+        t.location, t.rotation_euler = (0, -.59, .4), (math.pi / 2, 0, 0)
+
+    def pose(self, show, t=0.0, drop=0.0, squash=0.0):
+        for o in self.root.children_recursive:
+            o.hide_render = not show
+        for i, (pivot, a, tilt) in enumerate(self.leaves):
+            lean = tilt + .05 * math.sin(t * 1.7 + i) + squash
+            pivot.rotation_mode = "QUATERNION"
+            pivot.rotation_quaternion = Vector((math.cos(a) * math.sin(lean), math.sin(a) * math.sin(lean), math.cos(lean))).to_track_quat("Z", "Y")
+        self.root.location = self.home + Vector((0, 0, drop))
+        self.root.scale = (1.12 * (1 + squash * .4), 1.12 * (1 + squash * .4), 1.12 * (1 - squash))
+
+
 def heart_mesh(parent=None):
     pts = []
     for i in range(40):
@@ -504,6 +543,7 @@ class Stage:
         self._room()
         self.her, self.him = Character("her", -1.22), Character("him", 1.22)
         self.box, self.box2 = FriesBox(0, 1), FriesBox(1.15, 2)
+        self.plant = Plant()
         self.phone = Phone()
         self.hearts = [heart_mesh() for _ in range(9)]
         cam = bpy.data.cameras.new("cam")
@@ -589,7 +629,7 @@ class Stage:
         self.sun.data.energy = 0.35 if on else 2.7
         self.sun.data.color = (.5, .65, 1) if on else (1, .94, .86)
         self.lamp.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0 if on else .9
-        self.glow.data.energy = 55 if on and phone_light else 0
+        self.glow.data.energy = (55 if phone_light is self.her else 26) if on and phone_light else 0
         if phone_light:
             self.glow.location = (phone_light.x, -1.75, 2.75)
             self.glow.rotation_euler = (Vector((0, 1.6, 0.75))).to_track_quat("-Z", "Y").to_euler()
