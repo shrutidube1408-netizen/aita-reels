@@ -23,7 +23,7 @@ from . import sound
 
 W, H = 1080, 1920
 LOOK = {  # yaw, pitch, gaze; mirrored for him where it matters
-    "camera": (0, 0, (0, 0)), "partner": (30, 0, (1, 0)), "table": (16, 15, (.7, -1.1)), "fry": (0, 9, (-.4, -1.2)),
+    "camera": (0, 0, (0, 0)), "partner": (30, 0, (1, 0)), "table": (16, 15, (.7, -1.1)), "fry": (0, 9, (-.4, -1.2)), "phone": (0, 13, (0, -1.3)),
 }
 REST = [(-.62, -.75, .3), (.62, -.75, .3)]
 SHOTS = {  # camera position, target, push-in distance per second
@@ -85,6 +85,63 @@ def phone_screen(path, count, pressed, note):
     return str(path)
 
 
+def note_screens(path, b):
+    """Extra phone screens. Returns [(seconds, image)]: which picture shows from when.
+    screen: {"type": "lock"} or {"type": "note", "title", "items", "ticks", "last"}"""
+    sc, w, h = b["screen"], 970, 2020
+    nb = lambda s, wt=900: font("Nunito.ttf", s, wt)
+    out = []
+
+    def save(im, at):
+        corners = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h - 1), 90, fill=255)
+        name = f"{path}_{len(out)}.png"
+        Image.composite(im, Image.new("RGB", (w, h), "#17131A"), corners).save(name)
+        out.append((at, name))
+
+    if sc["type"] == "lock":
+        for n in range(6):  # four digits, then unlocked
+            im = Image.new("RGB", (w, h), "#2F7F86" if n < 5 else "#4F8F5B")
+            d = ImageDraw.Draw(im)
+            d.text((w / 2, 330), "2:07", font=nb(230), fill="white", anchor="mm")
+            d.text((w / 2, 560), "enter passcode" if n < 5 else "unlocked", font=nb(70, 800), fill="white", anchor="mm")
+            for k in range(4):
+                x = w / 2 + (k - 1.5) * 110
+                d.ellipse((x - 28, 672, x + 28, 728), fill="white" if k < n else None, outline="white", width=7)
+            for k in range(12):
+                if k in (9, 11):
+                    continue
+                x, y = w / 2 + (k % 3 - 1) * 260, 930 + (k // 3) * 250
+                d.ellipse((x - 105, y - 105, x + 105, y + 105), fill="#4A939A" if n < 5 else "#6BA576")
+                d.text((x, y), "0" if k == 10 else str(k + 1), font=nb(96, 800), fill="white", anchor="mm")
+            save(im, 0 if n == 0 else .3 + .24 * n)
+        return out
+    items, ticks = sc.get("items", []), sc.get("ticks", 0)
+    for n in range(ticks + 1):
+        im = Image.new("RGB", (w, h), "#FFF6D8")
+        d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, w, 300), fill="#F4B52E")
+        size = 96
+        while nb(size).getlength(sc["title"]) > w - 130:
+            size -= 4
+        d.text((65, 215), sc["title"], font=nb(size), fill="#17131A", anchor="lm")
+        y = 390
+        for k, it in enumerate(items):
+            d.rounded_rectangle((60, y, 132, y + 72), 18, outline="#17131A", width=7, fill="#4F8F5B" if k < n else None)
+            if k < n:
+                d.line([(76, y + 38), (92, y + 54), (118, y + 20)], fill="white", width=11, joint="curve")
+            d.text((165, y + 36), it, font=nb(70, 800), fill="#17131A", anchor="lm")
+            if k < n:
+                d.text((165, y + 112), "bought it anyway", font=nb(56, 800), fill="#E2483D", anchor="lm")
+            y += 210
+        if sc.get("last"):
+            y0 = h / 2 - 60 * len(sc["last"])
+            for k, line in enumerate(sc["last"]):
+                d.text((w / 2, y0 + 150 * k), line, font=nb(110), fill="#E2483D" if k == len(sc["last"]) - 1 else "#17131A", anchor="mm")
+        save(im, 0 if n == 0 else .15 + .24 * n)
+    return out
+
+
 # ---- animation ---------------------------------------------------------------------------------
 def aim_values(who, look):
     yaw, pitch, (gx, gy) = LOOK[look]
@@ -139,6 +196,13 @@ class Actor:
             m = [.28 * s, -1.2, .78 + .03 * math.sin(t * 3)]
             m[0] += .012 * math.sin(t * 40)
             p["fry"] = .8
+        elif act == "phone":
+            hands = [[-.3, -1.1, .62], [.3, -1.1, .62]]
+            p["phone"] = True
+        elif act == "asleep":
+            p["roll"] = 9 * s + 1.5 * math.sin(t * 1.6)
+            p["pitch"] += 7 + 3 * math.sin(t * 1.6)
+            p["blink"] = 0
         elif act == "give":
             g = ease((local - .15) / .5)
             m = [a + (b - a) * g for a, b in zip((.28 * s, -1.2, .78), (1.25 * s, -1.3, .95))]
@@ -152,7 +216,8 @@ class Actor:
 def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
     actors = {"her": Actor("her", 5), "him": Actor("him", 11)}
     screens = {(k, p): phone_screen(tmp / f"screen{k}{int(p)}.png", b["phone"], p, b.get("phone_note", "for: just me"))
-               for k, b in enumerate(script["beats"]) if b["shot"] == "phone" for p in (False, True)}
+               for k, b in enumerate(script["beats"]) if "phone" in b for p in (False, True)}
+    notes = {k: note_screens(tmp / f"note{k}", b) for k, b in enumerate(script["beats"]) if "screen" in b}
     total = round(beats[-1]["end"] * fps)
     i, prev, shot_start = 0, -1, 0.0
     state = {"her": ["happy", "camera"], "him": ["happy", "camera"], "fries": -1, "fries2": -1}
@@ -175,8 +240,10 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
         for w, a, e, q in m["words"]:
             if q and a <= t < e:
                 talk = .25 + .75 * abs(math.sin((t - a) * 15 + 1))
-        him = b["him_after"] if "him_after" in b and t > m["speech_end"] + .15 else state["him"]
-        poses = {"her": actors["her"].step(state["her"], t, local, 1 / fps, cut, talk if b.get("speaker") == "her" else 0),
+        after = t > m["speech_end"] + .15
+        him = b["him_after"] if "him_after" in b and after else state["him"]
+        her = b["her_after"] if "her_after" in b and after else state["her"]
+        poses = {"her": actors["her"].step(her, t, local, 1 / fps, cut, talk if b.get("speaker") == "her" else 0),
                  "him": actors["him"].step(him, t, local, 1 / fps, cut, talk if b.get("speaker") == "him" else 0)}
         n = state["fries"]
         if "fries_to" in b:
@@ -200,8 +267,11 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
         stage.box.pose(n, drop, squash)
         stage.box2.pose(state["fries2"])
         stage.pose_hearts(local - .55 if b.get("hearts") else None)
+        lit = next((c for c, sp in ((stage.her, her), (stage.him, him)) if "phone" in sp[2:]), None)
+        stage.night(bool(b.get("night")), lit)
         if b["shot"] == "phone":
-            stage.phone.pose(screens[(i, local > .7)], -4.5 * (1 - back(local / .35)), 3 * math.sin(t * 1.5))
+            image = [p for at, p in notes[i] if local >= at][-1] if i in notes else screens[(i, local > .7)]
+            stage.phone.pose(image, -4.5 * (1 - back(st / .35)), 3 * math.sin(t * 1.5))
         else:
             stage.phone.pose(None)
         pos, target, push = SHOTS[b["shot"]]
@@ -259,11 +329,11 @@ def paste(frame, im, cx, cy, sc):
 def overlay(frame, script, beats, t):
     i = next((k for k, m in enumerate(beats) if t < m["end"]), len(beats) - 1)
     b, m = script["beats"][i], beats[i]
-    if b.get("bubble") and t >= sound.bubble_at(m):
+    if b.get("bubble") and t >= sound.bubble_at(m, b):
         x, y = {"wide": (330, 560), "two": (330, 480)}.get(b["shot"], (W / 2, 330))
         if b.get("speaker") == "him" and x != W / 2:
             x = W - x
-        paste(frame, bubble(b["bubble"]), x, y, max(.05, back((t - sound.bubble_at(m)) / .2)))
+        paste(frame, bubble(b["bubble"]), x, y, max(.05, back((t - sound.bubble_at(m, b)) / .2)))
     for w, a, e, _ in m["words"]:
         if a <= t < e:
             paste(frame, caption(w), W / 2, 1600 if b["shot"] == "phone" else 1330, .82 + .18 * back((t - a) / .1))
