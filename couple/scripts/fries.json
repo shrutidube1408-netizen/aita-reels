@@ -17,7 +17,7 @@
     {"say": "You have one fry left.", "shot": "him", "her": ["content", "table"], "him": ["dread", "fry", "hold"], "fries": 0},
     {"say": "She says, \"Are you gonna finish that?\"", "shot": "her", "her": ["pleading", "partner"], "him": ["dread", "partner", "hold"], "bubble": "are you gonna finish that?", "speaker": "her", "push": 1.6},
     {"say": "You give it to her. Because you love her.", "shot": "two", "her": ["content", "partner"], "him": ["happy", "partner", "give"], "hearts": true, "sfx": "sparkle"},
-    {"say": "So next time, you order two.", "shot": "phone", "phone": 2, "sfx": "ding"},
+    {"say": "So next time, you order two.", "shot": "phone", "phone": 2, "phone_note": "for: me + \"not hungry\"", "sfx": "ding"},
     {"say": "And she says, \"Why two? I'm not hungry.\"", "shot": "wide", "her": ["happy", "partner"], "him": ["happy", "partner"], "fries": 26, "fries2": 26, "bubble": "why two? i'm not hungry", "speaker": "her", "him_after": ["flat", "camera"], "hold": 1.3}
   ]
 }

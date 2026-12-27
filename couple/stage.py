@@ -293,6 +293,9 @@ class Character:
         y = on_head(23, -2).y - 0.2
         b.set([Vector((-w + 2 * w * i / 4, y - .03 * math.sin(math.pi * i / 4), .03 + .05 * math.sin(math.pi * i / 4) - .03))
                for i in range(5)])
+        for o in self.head.children:  # no glasses shadow: it reads as wrinkles on the cheeks
+            if o.data.materials and o.data.materials[0] == frame:
+                o.visible_shadow = False
 
     # ---- per-frame pose ---------------------------------------------------------------------
     def pose(self, p: dict):

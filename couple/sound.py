@@ -134,7 +134,7 @@ def narrate(script):
             words.append((w.strip('".,?!'), t + starts[i], t + end, quoted))
             if w.endswith('"'):
                 quoted = False
-        hold = b.get("hold", GAP)
+        hold = b.get("hold", script.get("gap", GAP))
         beats.append(dict(start=t, speech_end=t + dur, end=t + dur + hold, words=words))
         parts += [s, np.zeros(int(hold * SR), np.float32)]
         t = sum(len(p) for p in parts) / SR

@@ -52,7 +52,7 @@ def font(name, size, weight=None):
 
 
 # ---- phone screen ------------------------------------------------------------------------------
-def phone_screen(path, count, pressed):
+def phone_screen(path, count, pressed, note):
     w, h = 970, 2020
     im = Image.new("RGB", (w, h), "#FFF6E8")
     d = ImageDraw.Draw(im)
@@ -75,7 +75,7 @@ def phone_screen(path, count, pressed):
     d.text((60, 1190), "large fries", font=nb(84), fill="#17131A")
     d.rounded_rectangle((w - 300, 1185, w - 60, 1305), 60, fill="#2F7F86")
     d.text((w - 180, 1245), f"x {count}", font=nb(76), fill="white", anchor="mm")
-    d.text((60, 1330), "for: just me" if count == 1 else "for: me + \"not hungry\"", font=nb(56, 800), fill="#8A7F78")
+    d.text((60, 1330), note, font=nb(56, 800), fill="#8A7F78")
     g = 10 if pressed else 0
     d.rounded_rectangle((60 + g, 1660 + g, w - 60 - g, 1850 - g), 70, fill="#B9362C" if pressed else "#E2483D")
     d.text((w / 2, 1755), "ordered!" if pressed else "place order", font=nb(80), fill="white", anchor="mm")
@@ -151,7 +151,8 @@ class Actor:
 
 def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
     actors = {"her": Actor("her", 5), "him": Actor("him", 11)}
-    screens = {(c, p): phone_screen(tmp / f"screen{c}{int(p)}.png", c, p) for c in (1, 2) for p in (False, True)}
+    screens = {(k, p): phone_screen(tmp / f"screen{k}{int(p)}.png", b["phone"], p, b.get("phone_note", "for: just me"))
+               for k, b in enumerate(script["beats"]) if b["shot"] == "phone" for p in (False, True)}
     total = round(beats[-1]["end"] * fps)
     i, prev, shot_start = 0, -1, 0.0
     state = {"her": ["happy", "camera"], "him": ["happy", "camera"], "fries": -1, "fries2": -1}
@@ -200,7 +201,7 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
         stage.box2.pose(state["fries2"])
         stage.pose_hearts(local - .55 if b.get("hearts") else None)
         if b["shot"] == "phone":
-            stage.phone.pose(screens[(b["phone"], local > .35 + .35)], -4.5 * (1 - back(local / .35)), 3 * math.sin(t * 1.5))
+            stage.phone.pose(screens[(i, local > .7)], -4.5 * (1 - back(local / .35)), 3 * math.sin(t * 1.5))
         else:
             stage.phone.pose(None)
         pos, target, push = SHOTS[b["shot"]]
@@ -259,7 +260,9 @@ def overlay(frame, script, beats, t):
     i = next((k for k, m in enumerate(beats) if t < m["end"]), len(beats) - 1)
     b, m = script["beats"][i], beats[i]
     if b.get("bubble") and t >= sound.bubble_at(m):
-        x, y = {"her": (W / 2, 330), "wide": (330, 560), "two": (330, 480)}.get(b["shot"], (W / 2, 330))
+        x, y = {"wide": (330, 560), "two": (330, 480)}.get(b["shot"], (W / 2, 330))
+        if b.get("speaker") == "him" and x != W / 2:
+            x = W - x
         paste(frame, bubble(b["bubble"]), x, y, max(.05, back((t - sound.bubble_at(m)) / .2)))
     for w, a, e, _ in m["words"]:
         if a <= t < e:
