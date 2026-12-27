@@ -50,7 +50,13 @@ jobs:
           [ -f models/kokoro-v1.0.onnx ] || curl -sfL -o models/kokoro-v1.0.onnx $B/kokoro-v1.0.onnx
           [ -f models/voices-v1.0.bin ] || curl -sfL -o models/voices-v1.0.bin $B/voices-v1.0.bin
       - name: Render
-        run: python -m couple.make "couple/scripts/$SCRIPT.json" "out/$SCRIPT.mp4"
+        run: |
+          mkdir -p out
+          if [ -f "couple/ready/$SCRIPT.mp4" ]; then   # already rendered and approved: use that exact video
+            cp "couple/ready/$SCRIPT.mp4" "out/$SCRIPT.mp4"
+          else
+            python -m couple.make "couple/scripts/$SCRIPT.json" "out/$SCRIPT.mp4"
+          fi
       - name: Save the video
         uses: actions/upload-artifact@v4
         with:

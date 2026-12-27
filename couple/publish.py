@@ -24,7 +24,8 @@ def main() -> int:
     caption = f"{post['caption']}\n\n" + " ".join("#" + h for h in post["hashtags"])
     try:
         if not entry.get("youtube"):
-            entry["youtube"] = publish.youtube(video, post["youtube_title"] + " #shorts", caption, post["hashtags"])
+            entry["youtube"] = publish.youtube(video, post["youtube_title"] + " #shorts", caption, post["hashtags"],
+                                               post.get("youtube_publish_at", ""))
             entry["date"] = datetime.now(ZoneInfo(config.POST_TIMEZONE)).date().isoformat()
         if not entry.get("video_url"):
             entry["video_url"] = publish.github_release(video, {**post, "caption": caption}, tag=f"couple-{name}")
