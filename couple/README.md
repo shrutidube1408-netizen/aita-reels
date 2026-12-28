@@ -16,6 +16,8 @@ on 4 CPU cores. Without `--fresh`, an interrupted render carries on from the fra
 To publish, run the "Couple reel (Blender)" workflow with mode `full`: it renders the script, uploads it to
 YouTube and makes a release for Instagram. The script needs a `post` block for that.
 
+Before writing a new script, read `learnings.md`: what the numbers say so far, kept by the daily review.
+
 A script is a list of beats: `say` (quoted words are spoken by `speaker`, who moves their mouth), `shot`
 (`wide`, `two`, `her`, `him`, `table`, `phone`), `her`/`him` as `[mood, look, action]`, and optional
 `bubble`, `fries`, `fries_to`, `drop`, `hearts`, `sfx`, `push`, `hold`. Moods are in `stage.py`, looks and
