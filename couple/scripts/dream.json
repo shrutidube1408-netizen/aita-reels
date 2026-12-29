@@ -1,0 +1,27 @@
+{
+  "title": "He cheated in your dream",
+  "voice": "af_heart",
+  "speed": 1.05,
+  "gap": 0.22,
+  "post": {
+    "youtube_title": "POV: you hate your boyfriend for cheating in YOUR dream #ihatemybf",
+    "caption": "POV: you hate your boyfriend for what he did. In your dream. 😤\nHe was asleep the whole time. Suspicious.\n\nSend this to him. He knows what he did.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "What's the worst thing yours did in a dream? 👇",
+    "thumb_offset_ms": 1200
+  },
+  "beats": [
+    {"say": "You hate your boyfriend, because he cheated on you. In your dream.", "shot": "two", "night": true, "glow": "her", "her": ["annoyed", "partner"], "him": ["asleep", "camera", "asleep"], "fries": -1, "push": 1.6},
+    {"say": "He was asleep the whole time. Suspicious.", "shot": "him", "night": true, "glow": "him", "her": ["suspicious", "partner"], "him": ["asleep", "camera", "asleep"], "sfx": "hmm", "hold": 0.3},
+    {"say": "In the morning, he says good morning. The audacity.", "shot": "two", "her": ["flat", "camera"], "him": ["happy", "partner"], "bubble": "good morning!", "speaker": "him"},
+    {"say": "He asks what's wrong. You say, \"You know what you did.\"", "shot": "her", "her": ["annoyed", "partner"], "him": ["shocked", "partner"], "bubble": "you KNOW.", "bubble_after": -1.0, "speaker": "her"},
+    {"say": "He does not know. So he makes a list.", "shot": "him", "her": ["annoyed", "partner"], "him": ["dread", "camera", "phone"]},
+    {"say": "The dishes. Breathing. Existing.", "shot": "phone", "screen": {"type": "note", "title": "WHAT DID I DO", "items": ["the dishes?", "breathing again??", "existing???"]}},
+    {"say": "Then he apologizes. For all of it.", "shot": "him", "her": ["suspicious", "partner"], "him": ["pleading", "partner"], "bubble": "i'm so sorry", "speaker": "him", "hearts": true},
+    {"say": "Which is exactly what a guilty man would do.", "shot": "her", "her": ["suspicious", "camera"], "him": ["pleading", "partner"], "push": 2.4, "sfx": "sting", "hold": 0.3},
+    {"say": "But that night, he wakes up. And now he's mad at you.", "shot": "him", "night": true, "glow": "him", "her": ["content", "camera", "asleep"], "him": ["asleep", "camera", "asleep"], "him_after": ["annoyed", "partner"], "hold": 0.4},
+    {"say": "In his dream, you left him.", "shot": "two", "night": true, "glow": "him", "her": ["shocked", "partner"], "him": ["annoyed", "partner"], "hold": 0.2},
+    {"say": "For Jessica.", "shot": "table", "her": ["smug", "table"], "him": ["dread", "table"], "plant": true, "drop": true, "hold": 1.0},
+    {"say": "Honestly? She'd never cheat on you.", "shot": "table", "her": ["content", "table"], "him": ["shocked", "camera"], "hearts": true, "hold": 1.6}
+  ]
+}
