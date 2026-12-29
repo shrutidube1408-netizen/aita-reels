@@ -2,32 +2,37 @@
 
 Read this before writing a new `couple/scripts/*.json`. The AITA lessons stay in `state/learnings.md`.
 
-Data as of 2026-12-28, 9:15 AM IST. Only ONE couple reel ("hate") has numbers, so treat these as
-starting points. "phone" (28 Dec) and "jessica" (29 Dec) are the first real tests.
+Data as of 2026-12-29, 9:10 AM IST. Only TWO couple reels have numbers, and "phone" is under 14 hours
+old, so these are early signs, not rules. "jessica" goes out tonight (29 Dec).
 
 ## YouTube Shorts come first
-- "hate" has 1,118 views and 30 likes about 11 hours after going public. That already passes the best
-  AITA Short (1,019 views, 7 likes): 2.7 likes per 100 views against 0.7. Keep the format: her point of
-  view, a petty complaint, a sweet turn, about 30 s.
-- Title that worked: "POV: you hate your boyfriend for breathing 🙄 #ihatemybf". Keep "POV:" plus one
-  absurdly small grievance, and the trend tag.
-- It went public at 10:30 PM IST (US midday). Keep that slot until several reels can be compared. The
-  27 Dec AITA Shorts, uploaded 5 AM US time, have 7-18 views, but their stories differ too.
+- At about 11 hours old, "hate" had 1,118 views and "phone" has 149. Same slot (10:30 PM IST), same
+  length (30 s), so the slot alone doesn't bring views. The day differed (Sunday, Monday).
+- Likes per 100 views: "hate" 2.6, "phone" 0.7 (one like), best AITA Short 0.7. The petty complaint
+  got the reaction; the secret-phone mystery has not so far.
+- Next script: open with one absurdly small grievance in her voice ("for breathing"), and put it in
+  the title: "POV: you hate your boyfriend for ...". The "phone" title gave a suspicion and "(wait for
+  it)" instead. This is the likeliest difference, but not proven. Skip "(wait for it)" for now.
+- Keep the twist, but hang it on the petty grievance, not on a cheating suspicion.
+- Shorts get nearly all their views on day one ("hate": 1,118 at 11 h, 1,172 at 35 h). Title and
+  first line matter most; a slow start rarely recovers.
 
 ## Instagram lessons
-- "hate" after 14 hours: 1,642 views, 21 likes and 7 shares. The 18 AITA reels have 11 shares between
-  them. Write a moment she would send to him, and keep "Send this to him with no context."
-- The weak spot is holding people: 36% left in the first 3 s and the average watch was 13.7 s of 30 s
-  (the best AITA reel: 28% and 30.5 s of 46 s).
-- So, to test: put the odd detail in the first line. "You hate your boyfriend." alone is general; the
-  joke ("Breathing.") only lands in beat 2.
-- To test: by about 12 s, start a second question the viewer wants answered. In "hate" that stretch is
-  ordering the fries. "phone" and "jessica" both build a mystery, so compare their average watch time.
+- "phone" 1,310 views at about 14 h, "hate" 1,642 at the same age. Both are normal for this account
+  (AITA first parts and standalones mostly got 1,400-1,750 in the end).
+- The odd first line may help a little: 33% left in the first 3 s on "phone", 36% on "hate".
+- A mystery did NOT hold people longer: 13.2 s average on "phone", 13.7 s on "hate", both of 30 s.
+  In "phone" the note only appears around the middle. To test: give a first real laugh or reveal
+  before 10 s, then a bigger twist at the end.
+- Shares: "hate" 7, "phone" 0 (18 AITA reels: 11 in total). "Send this to him with no context" beat
+  "Send this to someone who says I don't want anything". Aim the share line at HIM, and keep it short.
+- Likes, comments, shares and saves per 100 people reached: "hate" 2.7, "phone" 2.3.
 
 ## From Shreeya, not from data
 - Stronger plot twists and storylines than "hate" had (27 Dec). End on the twist.
-- Playful, never cruel. Original characters and jokes only.
+- Playful, never cruel. Original characters and jokes only. Her point of view, #ihatemybf, 30-60 s.
 
 ## What to check next
-- Watch time and 3 s drop of "phone" against "hate": does a mystery hold people longer?
-- Views at a similar age (about 11 h on YouTube, 14 h on Instagram), not raw totals.
+- "jessica" is another mystery (34 s). If it also lands near 150 YouTube views at 11 h, lead the next
+  scripts with a petty grievance. If it takes off, the mystery is not the problem.
+- Compare at the same age (about 11 h on YouTube, 14 h on Instagram), not raw totals.
