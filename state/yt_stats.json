@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-29T08:48Z",
+  "checked_at": "2026-12-30T08:35Z",
   "channel_id": "UCFKfahPcmtJjkyDCXjBjhoA",
   "shorts": [
     {
@@ -54,10 +54,7 @@
       "tag": "reel-2026-12-23-s3",
       "id": "Cq7ua7f3_FM",
       "title": "Part 2: Husband Refuses Couch For Absentee MIL",
-      "public": true,
-      "views": 8,
-      "likes": 0,
-      "went_public": "2026-12-23T03:47:31+00:00"
+      "public": true
     },
     {
       "tag": "reel-2026-12-24-s1",
@@ -91,7 +88,7 @@
       "id": "4pEYEoZsI5A",
       "title": "AITA for banning my girlfriend from walking naked around her male roommate?",
       "public": true,
-      "views": 18,
+      "views": 20,
       "likes": 1,
       "went_public": "2026-12-24T14:52:54+00:00"
     },
@@ -100,7 +97,7 @@
       "id": "-E0-PJ_5Vfc",
       "title": "AITA for what I said to a friend who kept my clothes after her baby passed? (Part 1)",
       "public": true,
-      "views": 1019,
+      "views": 1020,
       "likes": 7,
       "went_public": "2026-12-24T14:53:13+00:00"
     },
@@ -172,7 +169,7 @@
       "id": "6IcEAukkZDA",
       "title": "POV: you hate your boyfriend for breathing \ud83d\ude44 #ihatemybf #shorts",
       "public": true,
-      "views": 1180,
+      "views": 1191,
       "likes": 30,
       "went_public": "2026-12-27T17:00:03+00:00"
     },
@@ -181,15 +178,18 @@
       "id": "8-rnFRiU3b0",
       "title": "POV: your boyfriend is hiding his phone (wait for it) #ihatemybf #shorts",
       "public": true,
-      "views": 164,
-      "likes": 1,
+      "views": 477,
+      "likes": 2,
       "went_public": "2026-12-28T17:00:03+00:00"
     },
     {
       "tag": "couple-jessica",
       "id": "WnCpeTycjuQ",
-      "title": "jessica",
-      "public": false
+      "title": "POV: your boyfriend said another girl's name in his sleep #ihatemybf #shorts",
+      "public": true,
+      "views": 100,
+      "likes": 1,
+      "went_public": "2026-12-29T17:00:09+00:00"
     }
   ],
   "note": "views/likes come from the public RSS feed (latest 15 public uploads)"
