@@ -1,0 +1,28 @@
+{
+  "title": "He ate your leftovers",
+  "voice": "af_heart",
+  "speed": 1.06,
+  "gap": 0.2,
+  "post": {
+    "youtube_publish_at": "2026-12-31T17:00:00Z",
+    "youtube_title": "POV: you hate your boyfriend for eating your leftovers #ihatemybf",
+    "caption": "POV: you hate your boyfriend because he ate your leftovers. You have evidence. 🍟\n\nSend this to him. He knows what he ate.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "Has he ever eaten your leftovers? Name him. 👇",
+    "thumb_offset_ms": 1200
+  },
+  "beats": [
+    {"say": "You hate your boyfriend, because he ate your leftovers.", "shot": "table", "her": ["annoyed", "table"], "him": ["happy", "camera"], "her_after": ["annoyed", "partner"], "fries": 0, "push": 0.9},
+    {"say": "He says he didn't. Classic thief.", "shot": "him", "her": ["suspicious", "partner"], "him": ["shocked", "partner", "shake"], "bubble": "it wasn't me", "speaker": "him", "hold": 0.3},
+    {"say": "So you collect evidence. One. He was awake at three AM.", "shot": "phone", "screen": {"type": "note", "title": "FRIES: EVIDENCE", "items": ["awake at 3 AM"]}},
+    {"say": "Two. He vacuumed crumbs. From your side of the bed.", "shot": "phone", "screen": {"type": "note", "title": "FRIES: EVIDENCE", "items": ["awake at 3 AM", "crumbs. MY side."]}},
+    {"say": "Three. He wiped ketchup off your face. Destroying evidence.", "shot": "her", "her": ["suspicious", "camera"], "him": ["pleading", "partner"], "push": 2.2, "sfx": "sting", "hold": 0.2},
+    {"say": "You tell him to confess. He shows you a video.", "shot": "two", "her": ["annoyed", "partner"], "him": ["dread", "partner", "phone"], "bubble": "confess.", "speaker": "her"},
+    {"say": "It's you. Asleep. Eating your own leftovers.", "shot": "table", "night": true, "glow": "her", "her": ["asleep", "table", "eat"], "him": ["shocked", "partner"], "fries": 14, "fries_to": 0, "sfx": "crunch", "hold": 0.6},
+    {"say": "He tried to stop you. You growled.", "shot": "two", "night": true, "glow": "her", "her": ["asleep", "camera"], "him": ["dread", "camera"], "fries": 0, "bubble": "grrrr", "bubble_after": -0.9, "speaker": "her", "hold": 0.4},
+    {"say": "So he took the blame. To protect you.", "shot": "him", "her": ["shocked", "partner"], "him": ["content", "partner"], "fries": -1, "hearts": true},
+    {"say": "You still hate him. He filmed your bad side.", "shot": "her", "her": ["annoyed", "camera"], "him": ["happy", "partner"], "push": 2.0},
+    {"say": "Now he buys two. One for you. One for three AM you.", "shot": "table", "her": ["flat", "camera"], "him": ["happy", "table"], "fries": 26, "fries2": 26, "hold": 0.2},
+    {"say": "He's scared of three AM you.", "shot": "table", "night": true, "glow": "her", "her": ["asleep", "table", "eat"], "him": ["dread", "camera"], "fries": 12, "fries2": 0, "fries_to": 4, "sfx": "crunch", "hold": 1.5}
+  ]
+}
