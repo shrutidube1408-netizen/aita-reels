@@ -78,6 +78,13 @@ def sfx(name):
         n = int(1.4 * SR)
         t = np.arange(n) / SR
         return sum(np.sin(2 * np.pi * f * t) for f in (98, 103.8, 147, 196)) * _env(n, .02, .5) * .22
+    if name == "ring":  # a phone buzzing on a table, twice
+        n = int(.42 * SR)
+        t = np.arange(n) / SR
+        buzz = np.sign(np.sin(2 * np.pi * 155 * t)) * (.6 + .4 * np.sin(2 * np.pi * 26 * t)) * np.minimum(1, np.minimum(t, t[::-1]) / .02)
+        tone = np.sin(2 * np.pi * np.where((t * 12).astype(int) % 2, 1175, 988) * t) * np.minimum(1, np.minimum(t, t[::-1]) / .02)
+        one = buzz * .07 + tone * .13
+        return np.concatenate([one, np.zeros(int(.18 * SR)), one])
     if name == "hmm":
         n = int(.5 * SR)
         f = np.where(np.arange(n) < n // 2, 233, 196)
