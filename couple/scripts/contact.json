@@ -1,0 +1,29 @@
+{
+  "title": "Do not answer",
+  "voice": "af_heart",
+  "speed": 1.06,
+  "gap": 0.2,
+  "post": {
+    "youtube_publish_at": "2027-01-01T17:00:00Z",
+    "youtube_title": "POV: your boyfriend has a girl saved as DO NOT ANSWER #ihatemybf",
+    "caption": "POV: your boyfriend has a girl saved in his phone as DO NOT ANSWER. So you called her. 📞\n\nSend this to him. Then ask what you're saved as.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "What is he saved as in YOUR phone? Be honest. 👇",
+    "thumb_offset_ms": 900
+  },
+  "beats": [
+    {"say": "Your boyfriend has a girl in his phone, saved as, do not answer.", "shot": "phone", "screen": {"type": "call", "name": "DO NOT ANSWER...", "sub": "incoming call"}, "sfx": "ring"},
+    {"say": "So you collect evidence.", "shot": "her", "her": ["suspicious", "camera", "phone"], "him": ["asleep", "camera", "asleep"], "push": 2.0},
+    {"say": "Monday. She called him eleven times. In one hour.", "shot": "phone", "screen": {"type": "note", "title": "WHO IS SHE", "items": ["11 calls. 1 hour."]}},
+    {"say": "Tuesday. He told his friend, she scares him.", "shot": "phone", "screen": {"type": "note", "title": "WHO IS SHE", "items": ["11 calls. 1 hour.", "\"she scares me\""]}},
+    {"say": "Wednesday. He bought her flowers. To calm her down.", "shot": "phone", "screen": {"type": "note", "title": "WHO IS SHE", "items": ["11 calls. 1 hour.", "\"she scares me\"", "FLOWERS???"]}, "sfx": "sting"},
+    {"say": "So you take his phone. And you call her.", "shot": "her", "her": ["annoyed", "camera", "phone"], "him": ["shocked", "partner"], "push": 2.2, "hold": 0.5},
+    {"say": "And your phone rings.", "shot": "two", "her": ["shocked", "camera", "phone"], "him": ["dread", "camera"], "bubble": "bzzzz", "bubble_after": -1.0, "speaker": "her", "sfx": "ring", "hold": 0.9},
+    {"say": "He says, \"Keep reading. The name is longer.\"", "shot": "him", "her": ["annoyed", "partner"], "him": ["pleading", "partner"], "bubble": "it's longer!!", "speaker": "him"},
+    {"say": "Do not answer, without saying I love you.", "shot": "phone", "screen": {"type": "note", "title": "CONTACT NAME", "last": ["DO NOT", "ANSWER", "without saying", "i love you"]}, "sfx": "sparkle", "hold": 0.4},
+    {"say": "You hate him. That was actually cute.", "shot": "her", "her": ["pleading", "partner"], "him": ["happy", "partner"], "hearts": true},
+    {"say": "Then he asks what he's saved as, in yours.", "shot": "two", "her": ["dread", "camera"], "him": ["happy", "partner"], "bubble": "what am i?", "speaker": "him", "hold": 0.3},
+    {"say": "Maybe, Kevin.", "shot": "phone", "screen": {"type": "call", "name": "Maybe: Kevin", "sub": "incoming call", "face": "K"}, "sfx": "ring", "hold": 0.7},
+    {"say": "You've been together three years.", "shot": "two", "her": ["smug", "camera"], "him": ["flat", "camera"], "hold": 1.5}
+  ]
+}

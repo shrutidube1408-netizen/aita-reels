@@ -87,7 +87,7 @@ def phone_screen(path, count, pressed, note):
 
 def note_screens(path, b):
     """Extra phone screens. Returns [(seconds, image)]: which picture shows from when.
-    screen: {"type": "lock"} or {"type": "note", "title", "items", "ticks", "last"}"""
+    screen: {"type": "lock"}, {"type": "call", "name", "sub"} or {"type": "note", "title", "items", "ticks", "last"}"""
     sc, w, h = b["screen"], 970, 2020
     nb = lambda s, wt=900: font("Nunito.ttf", s, wt)
     out = []
@@ -115,6 +115,23 @@ def note_screens(path, b):
                 d.ellipse((x - 105, y - 105, x + 105, y + 105), fill="#4A939A" if n < 5 else "#6BA576")
                 d.text((x, y), "0" if k == 10 else str(k + 1), font=nb(96, 800), fill="white", anchor="mm")
             save(im, 0 if n == 0 else .3 + .24 * n)
+        return out
+    if sc["type"] == "call":
+        for n in range(24):  # the picture pulses while it rings
+            im = Image.new("RGB", (w, h), "#2B2540")
+            d = ImageDraw.Draw(im)
+            for r, col in ((250 + 40 * (n % 2), "#3B3357"), (200, "#F4B52E")):
+                d.ellipse((w / 2 - r, 560 - r, w / 2 + r, 560 + r), fill=col)
+            d.text((w / 2, 560), sc.get("face", "?"), font=nb(230), fill="#17131A", anchor="mm")
+            size = 112
+            while nb(size).getlength(sc["name"]) > w - 90:
+                size -= 4
+            d.text((w / 2, 960), sc["name"], font=nb(size), fill="white", anchor="mm")
+            d.text((w / 2, 1090), sc["sub"], font=nb(66, 800), fill="#B9AFD6", anchor="mm")
+            for x, col in ((w / 2 - 230, "#E2483D"), (w / 2 + 230, "#4F8F5B")):
+                d.ellipse((x - 120, 1580, x + 120, 1820), fill=col)
+                d.arc((x - 62, 1660, x + 62, 1784), *((200, 340) if x < w / 2 else (110, 250)), fill="white", width=34)
+            save(im, .22 * n)
         return out
     items, ticks = sc.get("items", []), sc.get("ticks", 0)
     for n in range(ticks + 1):
