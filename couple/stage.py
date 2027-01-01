@@ -269,6 +269,7 @@ class Character:
             for i in range(4):  # curls in front of the ears
                 ball(hair, 0.13 - .012 * i, on_head(side * (70 + 2 * (i % 2)), 4 - 13 * i, 1.05), self.head, 16)
             ball(gold, 0.085, (side * 1.02, -0.02, -0.33), self.head, 16)
+        self.specs = self._glasses(mat("gold", 0.3))
 
     def _hair_him(self):
         s = self._smooth
@@ -284,9 +285,17 @@ class Character:
             o.rotation_euler = (0.5, 0.55 - 0.5 * u, 0)
         for i in range(4):
             ball(hair, (0.3, 0.3, 0.2), on_head(-30 + 22 * i, 74, 1.1), self.head)
-        # round glasses
-        self.glasses = []
-        frame = mat("black", 0.3)
+        self._glasses(mat("black", 0.3))
+        # a lipstick kiss on the cheek, shown only when asked for
+        self.kiss = []
+        for k, (el, up) in enumerate(((-25, .055), (-31.5, .065))):
+            for s in (-1, 1) if k == 0 else (0,):
+                o = ball(mat("red", 0.6), (.095 if s else .15, .03, up), on_head(37 + s * 4.6, el, 1.01), self.head, 16)
+                aim(o, 37 + s * 4.6, el, s * .25)
+                self.kiss.append(o)
+
+    def _glasses(self, frame):
+        before = set(self.head.children)
         for side in (-1, 1):
             t = Tube(frame, 0.028, 33, self.head, caps=False)
             c = on_head(side * 23, -2, 1.0) + Vector((0, -0.2, 0))
@@ -299,9 +308,19 @@ class Character:
         y = on_head(23, -2).y - 0.2
         b.set([Vector((-w + 2 * w * i / 4, y - .03 * math.sin(math.pi * i / 4), .03 + .05 * math.sin(math.pi * i / 4) - .03))
                for i in range(5)])
-        for o in self.head.children:  # no glasses shadow: it reads as wrinkles on the cheeks
-            if o.data.materials and o.data.materials[0] == frame:
-                o.visible_shadow = False
+        new = [o for o in self.head.children if o not in before]
+        for o in new:  # no glasses shadow: it reads as wrinkles on the cheeks
+            o.visible_shadow = False
+        return new
+
+    def grandma(self, on):
+        """Her own grandmother: the same face in grey hair, reading glasses and a lilac cardigan."""
+        for key, old in (("her_hair", "#D3D0DA"), ("her_top", "#A487C7"), ("her_leg", "#6E5A52")):
+            for (name, _, _), m in _mats.items():
+                if name == key:
+                    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = lin(old if on else COL[key])
+        for o in self.specs:
+            o.hide_render = not on
 
     # ---- per-frame pose ---------------------------------------------------------------------
     def pose(self, p: dict):
