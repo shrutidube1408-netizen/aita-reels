@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-31T08:33Z",
+  "checked_at": "2027-01-01T03:38Z",
   "channel_id": "UCFKfahPcmtJjkyDCXjBjhoA",
   "shorts": [
     {
@@ -66,10 +66,7 @@
       "tag": "reel-2026-12-24-s2",
       "id": "MsH-XB137Lc",
       "title": "Part 1: Boyfriend demanded apology after free ride",
-      "public": true,
-      "views": 9,
-      "likes": 0,
-      "went_public": "2026-12-23T17:11:33+00:00"
+      "public": true
     },
     {
       "tag": "reel-2026-12-24-s3",
@@ -85,7 +82,7 @@
       "id": "4pEYEoZsI5A",
       "title": "AITA for banning my girlfriend from walking naked around her male roommate?",
       "public": true,
-      "views": 20,
+      "views": 22,
       "likes": 1,
       "went_public": "2026-12-24T14:52:54+00:00"
     },
@@ -148,7 +145,7 @@
       "id": "5I7ouBg7x6o",
       "title": "AITA for going on vacation while my mom is hospitalized? (Part 1)",
       "public": true,
-      "views": 13,
+      "views": 14,
       "likes": 0,
       "went_public": "2026-12-26T10:25:13+00:00"
     },
@@ -175,7 +172,7 @@
       "id": "8-rnFRiU3b0",
       "title": "POV: your boyfriend is hiding his phone (wait for it) #ihatemybf #shorts",
       "public": true,
-      "views": 801,
+      "views": 808,
       "likes": 3,
       "went_public": "2026-12-28T17:00:03+00:00"
     },
@@ -184,7 +181,7 @@
       "id": "WnCpeTycjuQ",
       "title": "POV: your boyfriend said another girl's name in his sleep #ihatemybf #shorts",
       "public": true,
-      "views": 989,
+      "views": 1005,
       "likes": 25,
       "went_public": "2026-12-29T17:00:09+00:00"
     },
@@ -200,7 +197,16 @@
     {
       "tag": "couple-leftovers",
       "id": "8E5flMY_dlQ",
-      "title": "leftovers",
+      "title": "POV: you hate your boyfriend for eating your leftovers #ihatemybf #shorts",
+      "public": true,
+      "views": 0,
+      "likes": 0,
+      "went_public": "2026-12-31T17:00:19+00:00"
+    },
+    {
+      "tag": "couple-contact",
+      "id": "M_8mBaWuNNY",
+      "title": "contact",
       "public": false
     }
   ],
