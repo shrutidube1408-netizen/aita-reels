@@ -1,5 +1,5 @@
 {
-  "checked_at": "2027-01-01T08:53Z",
+  "checked_at": "2027-01-02T03:41Z",
   "channel_id": "UCFKfahPcmtJjkyDCXjBjhoA",
   "shorts": [
     {
@@ -72,17 +72,14 @@
       "tag": "reel-2026-12-24-s3",
       "id": "1aLyEfiT2oo",
       "title": "Part 2: Boyfriend demanded apology after free ride",
-      "public": true,
-      "views": 9,
-      "likes": 0,
-      "went_public": "2026-12-23T17:11:52+00:00"
+      "public": true
     },
     {
       "tag": "reel-2026-12-25-s1",
       "id": "4pEYEoZsI5A",
       "title": "AITA for banning my girlfriend from walking naked around her male roommate?",
       "public": true,
-      "views": 22,
+      "views": 25,
       "likes": 1,
       "went_public": "2026-12-24T14:52:54+00:00"
     },
@@ -163,7 +160,7 @@
       "id": "6IcEAukkZDA",
       "title": "POV: you hate your boyfriend for breathing \ud83d\ude44 #ihatemybf #shorts",
       "public": true,
-      "views": 1204,
+      "views": 1206,
       "likes": 30,
       "went_public": "2026-12-27T17:00:03+00:00"
     },
@@ -172,7 +169,7 @@
       "id": "8-rnFRiU3b0",
       "title": "POV: your boyfriend is hiding his phone (wait for it) #ihatemybf #shorts",
       "public": true,
-      "views": 808,
+      "views": 813,
       "likes": 3,
       "went_public": "2026-12-28T17:00:03+00:00"
     },
@@ -181,7 +178,7 @@
       "id": "WnCpeTycjuQ",
       "title": "POV: your boyfriend said another girl's name in his sleep #ihatemybf #shorts",
       "public": true,
-      "views": 1005,
+      "views": 1009,
       "likes": 25,
       "went_public": "2026-12-29T17:00:09+00:00"
     },
@@ -190,7 +187,7 @@
       "id": "A_iZTmLgVm4",
       "title": "POV: you hate your boyfriend for cheating in YOUR dream #ihatemybf #shorts",
       "public": true,
-      "views": 18,
+      "views": 19,
       "likes": 0,
       "went_public": "2026-12-30T17:00:17+00:00"
     },
@@ -206,8 +203,11 @@
     {
       "tag": "couple-contact",
       "id": "M_8mBaWuNNY",
-      "title": "contact",
-      "public": false
+      "title": "POV: your boyfriend has a girl saved as DO NOT ANSWER #ihatemybf #shorts",
+      "public": true,
+      "views": 967,
+      "likes": 18,
+      "went_public": "2027-01-01T17:00:25+00:00"
     }
   ],
   "note": "views/likes come from the public RSS feed (latest 15 public uploads)"
