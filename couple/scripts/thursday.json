@@ -1,0 +1,30 @@
+{
+  "title": "Every Thursday",
+  "voice": "af_heart",
+  "speed": 1.04,
+  "gap": 0.2,
+  "post": {
+    "youtube_publish_at": "2027-01-02T17:00:00Z",
+    "youtube_title": "POV: your boyfriend sees another woman every Thursday #ihatemybf",
+    "caption": "POV: your boyfriend sees another woman every Thursday. So you followed him. 🚗\n\nSend this to him. Ask about Thursdays.",
+    "hashtags": ["ihatemybf", "boyfriendproblems", "relationshiphumor", "couplecomedy", "3danimation"],
+    "first_comment": "Who would you forgive him for? Only one person is allowed. 👇",
+    "thumb_offset_ms": 1200
+  },
+  "beats": [
+    {"say": "Your boyfriend sees another woman. Every Thursday.", "shot": "two", "her": ["shocked", "partner"], "him": ["happy", "camera"], "her_after": ["annoyed", "camera"], "kiss": true, "fries": -1, "push": 1.6, "hold": 0.3},
+    {"say": "Week one. He comes home with lipstick on his cheek.", "shot": "him", "her": ["suspicious", "partner"], "him": ["content", "camera"], "kiss": true, "push": 2.2},
+    {"say": "Week two. She gives him cash. Folded.", "shot": "phone", "screen": {"type": "note", "title": "THURSDAYS", "items": ["LIPSTICK", "cash. folded."]}},
+    {"say": "Week three. She texts him, \"Good night, handsome.\"", "shot": "phone", "screen": {"type": "note", "title": "THURSDAYS", "items": ["LIPSTICK", "cash. folded.", "\"handsome\"???"]}, "sfx": "sting"},
+    {"say": "So on week four, you follow him.", "shot": "her", "her": ["suspicious", "camera"], "him": ["happy", "camera"], "push": 2.2, "sfx": "hmm"},
+    {"say": "And there she is.", "shot": "her", "her": ["shocked", "camera"], "him": ["happy", "camera"], "push": 3, "hold": 0.4},
+    {"say": "It's your grandma.", "shot": "two", "grandma": true, "her": ["content", "camera"], "him": ["content", "camera"], "sfx": "sparkle", "hold": 0.8},
+    {"say": "They share fries. They watch her shows.", "shot": "table", "grandma": true, "her": ["content", "table", "eat"], "him": ["happy", "partner"], "fries": 18, "hearts": true},
+    {"say": "And they talk about you.", "shot": "two", "grandma": true, "her": ["shocked", "partner"], "him": ["smug", "partner"], "fries": 9, "bubble": "she did WHAT", "bubble_after": -0.9, "speaker": "her", "hold": 0.7},
+    {"say": "You hate him. That's your grandma.", "shot": "her", "her": ["annoyed", "camera"], "him": ["happy", "partner"], "fries": -1, "push": 2.0},
+    {"say": "He says she adopted him.", "shot": "him", "her": ["annoyed", "partner"], "him": ["happy", "camera"], "bubble": "i'm her favorite", "speaker": "him", "hold": 0.3},
+    {"say": "She calls you twice a year.", "shot": "her", "her": ["dread", "camera"], "him": ["content", "camera"], "hold": 0.2},
+    {"say": "Then, finally, your phone rings.", "shot": "phone", "screen": {"type": "call", "name": "GRANDMA", "sub": "incoming call", "face": "G"}, "sfx": "ring"},
+    {"say": "She wants to know, if he got home safe.", "shot": "two", "her": ["flat", "camera", "phone"], "him": ["smug", "camera"], "kiss": true, "hold": 1.6}
+  ]
+}

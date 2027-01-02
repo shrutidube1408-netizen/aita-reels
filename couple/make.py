@@ -279,6 +279,9 @@ def animate(stage, script, beats, fps, tmp, only=None, frames_dir=None):
             squash = .22 * math.exp(-(local - .3) * 9) * math.cos((local - .3) * 26) if local > .3 else -.1
         stage.her.pose(poses["her"])
         stage.him.pose(poses["him"])
+        stage.her.grandma(bool(b.get("grandma")))
+        for o in stage.him.kiss:
+            o.hide_render = not b.get("kiss")
         stage.box.home.x = -.75 if state["fries2"] >= 0 else 0
         stage.box2.home.x = .75
         stage.box.pose(n, 0 if state["plant"] else drop, 0 if state["plant"] else squash)
